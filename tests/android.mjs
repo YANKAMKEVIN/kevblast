@@ -33,7 +33,23 @@ const until = async (page, what, fn, ms = 15000) => {
 /** Touche réelle sur l'écran, au centre d'un élément de la page (amené à l'écran d'abord :
  * le menu défile en portrait). Renvoie l'élément réellement sous le doigt, pour le diagnostic.
  * @param {any} page @param {string} sel */
+/** L'appli est-elle au premier plan ? Sinon (écran d'accueil d'Android revenu devant après
+ * un « ne répond pas » du lanceur sur l'émulateur lent), on la ramène, partie conservée. */
+async function front() {
+  if ((await sh('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -3')).includes(PKG)) return;
+  console.log('      appli passée derrière l\'écran d\'accueil : retour au premier plan');
+  await sh(`am start -W -n ${PKG}/.MainActivity`);
+  await sleep(1500);
+}
+
+/** Touche retour, appli ramenée au premier plan d'abord. */
+async function back() {
+  await front();
+  await sh('input keyevent KEYCODE_BACK');
+}
+
 async function tapOn(page, sel, holdMs = 0) {
+  await front();
   await page.evaluate((/** @type {string} */ s) => document.querySelector(s).scrollIntoView({ block: 'center', inline: 'center' }), sel);
   await sleep(400);
   const p = await page.evaluate((/** @type {string} */ s) => { const el = document.querySelector(s), r = el.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2;
@@ -69,6 +85,10 @@ try {
   // L'émulateur logiciel de la CI est si lent que l'écran d'accueil d'Android finit parfois
   // en « Application ne répond pas » : la fenêtre d'alerte vole alors le focus et les touches.
   await sh('settings put global hide_error_dialogs 1');
+  // Laisse l'écran d'accueil d'Android finir de démarrer avant d'ouvrir l'appli : sinon il
+  // repasse parfois devant elle en sortant d'un « ne répond pas ».
+  await sh('input keyevent KEYCODE_HOME');
+  await sleep(4000);
   await sh('logcat -c');
   const t0 = Date.now();
   await sh(`am start -W -n ${PKG}/.MainActivity`);
@@ -116,11 +136,11 @@ try {
 
   // Bouton retour du téléphone (avant de poser un pétard : le héros est encore en vie)
   console.log(`      état avant retour : ${JSON.stringify(await state())}`);
-  await sh('input keyevent KEYCODE_BACK');
+  await back();
   if (await until(page, 'retour en partie : pause', () => window.__kev.S.paused && !!document.getElementById('resume'), 8000)) check(true, 'retour en partie : pause (l\'appli ne se ferme pas)');
   else await diag(`état après retour : ${JSON.stringify(await state())}`);
   await shot('3-pause');
-  await sh('input keyevent KEYCODE_BACK');
+  await back();
   if (await until(page, 'retour en pause : reprise', () => !window.__kev.S.paused, 8000)) check(true, 'retour en pause : la partie reprend');
 
   // Arrière-plan (bouton accueil) puis retour dans l'appli
@@ -158,19 +178,20 @@ try {
   for (let i = 0; i < 60; i++) {
     const st = await state();
     if (st.mode === 'menu' || st.mode === 'demo') break;
-    if (await page.locator('#quit').isVisible().catch(() => false)) await page.click('#quit', { timeout: 3000 }).catch(() => {});
-    else if (await page.locator('#tomenu').isVisible().catch(() => false)) await page.click('#tomenu', { timeout: 3000 }).catch(() => {});
-    else if ((st.mode === 'play' || st.mode === 'countdown') && !st.paused) await sh('input keyevent KEYCODE_BACK');
+    // Clic direct dans la page : l'émulateur logiciel est trop lent pour les clics de Playwright
+    // (délai de 3 s dépassé à chaque tour). Les vrais touchers sont vérifiés plus haut.
+    const clicked = await page.evaluate(() => { for (const id of ['quit', 'tomenu']) { const b = document.getElementById(id); if (b && b.offsetParent) { b.click(); return id; } } return null; });
+    if (!clicked && (st.mode === 'play' || st.mode === 'countdown') && !st.paused) await back();
     await sleep(1000);
   }
   check(await page.locator('#play').isVisible().catch(() => false), 'retour au menu depuis la partie');
-  await sh('input keyevent KEYCODE_BACK');
+  await back();
   await sleep(2000);
   const top = await sh('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | head -3');
   if (!check(!top.includes(PKG), 'retour depuis le menu : l\'appli se ferme')) await diag('retour au menu');
 
   const log = await sh('logcat -d');
-  const crash = log.split('\n').filter(l => /FATAL EXCEPTION|AndroidRuntime.*dev\.kevin/.test(l));
+  const crash = log.split('\n').filter(l => /FATAL EXCEPTION|AndroidRuntime.*dev\.kevin|Fatal signal|Force removing ActivityRecord.*dev\.kevin.*app died/.test(l));
   check(crash.length === 0, `aucun plantage natif${crash.length ? ' : ' + crash.slice(0, 2).join(' | ') : ''}`);
   const jsErr = log.split('\n').filter(l => /Capacitor\/Console/.test(l) && /\sE\s|Uncaught|TypeError|ReferenceError/.test(l));
   check(jsErr.length === 0, `aucune erreur JavaScript${jsErr.length ? ' : ' + jsErr.slice(0, 3).join(' | ') : ''}`);
