@@ -110,8 +110,15 @@ try {
   await shot('1-menu');
 
   // Partie lancée au doigt
-  await tapOn(page, '#play');
-  await until(page, 'la partie démarre au toucher de « Jouer »', () => ['play', 'countdown'].includes(window.__kev.S.mode) && document.getElementById('ov').hidden);
+  // Sur l'émulateur logiciel très chargé, un toucher peut se perdre (le lanceur d'Android qui
+  // ne répond plus retient parfois les entrées) : comme un joueur, on touche de nouveau.
+  const started = () => page.evaluate(() => ['play', 'countdown'].includes(window.__kev.S.mode) && document.getElementById('ov').hidden);
+  for (let essai = 1; essai <= 3 && !(await started()); essai++) {
+    if (essai > 1) { console.log(`      « Jouer » sans effet (état ${JSON.stringify(await page.evaluate(() => ({ mode: window.__kev.S.mode, paused: window.__kev.S.paused, ov: !document.getElementById("ov").hidden })))}) : nouveau toucher`); await diag('toucher perdu'); }
+    await tapOn(page, '#play');
+    await page.waitForFunction(() => ['play', 'countdown'].includes(window.__kev.S.mode) && document.getElementById('ov').hidden, null, { timeout: 15000 }).catch(() => {});
+  }
+  check(await started(), 'la partie démarre au toucher de « Jouer »');
   check(await page.evaluate(() => document.body.classList.contains('touchy') && getComputedStyle(document.getElementById('touch')).display !== 'none'), 'joystick et bouton BOUM affichés');
   // Compte à rebours de 3 s en temps de jeu : bien plus long en temps réel sur l'émulateur
   // logiciel (pas de carte graphique), d'où la marge.
