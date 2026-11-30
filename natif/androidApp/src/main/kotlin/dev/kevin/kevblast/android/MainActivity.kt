@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import dev.kevin.kevblast.App
+import dev.kevin.kevblast.AndroidApp
 import dev.kevin.kevblast.di.appModules
 import dev.kevin.kevblast.presentation.AppConfig
 import dev.kevin.kit.ui.AndroidHaptics
@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         startGame(applicationContext, configFrom(intent))
-        setContent { App() }
+        setContent { AndroidApp() }
     }
 
     companion object {
