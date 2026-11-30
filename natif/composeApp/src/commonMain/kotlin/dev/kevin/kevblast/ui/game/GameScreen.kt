@@ -25,7 +25,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
@@ -79,13 +84,14 @@ fun GameScreen(
     KeepScreenOn()
     ImmersiveMode()
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.onBackground() }
-    PlatformBackHandler(enabled = true) {
+    val onBack = {
         when (vm.backAction()) {
             BackAction.PAUSE, BackAction.RESUME -> vm.togglePause()
             BackAction.MENU -> navigator.home()
             BackAction.NONE -> Unit
         }
     }
+    PlatformBackHandler(enabled = true, onBack = onBack)
     val one = state.humans < 2
     val keys =
         remember(vm, one) {
@@ -102,7 +108,16 @@ fun GameScreen(
             .fillMaxSize()
             .focusRequester(focus)
             .focusable()
-            .onKeyEvent(keys::handle)
+            // L'écran de jeu garde le focus (clavier, manette) : sans ceci, le retour Android ne ferait
+            // que lui retirer le focus au lieu de mettre en pause.
+            .onPreviewKeyEvent { e ->
+                if (e.key == Key.Back) {
+                    if (e.type == KeyEventType.KeyUp) onBack()
+                    true
+                } else {
+                    false
+                }
+            }.onKeyEvent(keys::handle)
             .testTag("ecran-partie"),
     ) {
         Backdrop(Arena.entries[state.arena])
