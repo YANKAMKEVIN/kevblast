@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 
 class ProfileRepositoryTest {
     @Test
-    fun `premier lancement - reglages par defaut, rien d'ecrit`() {
+    fun `premier lancement - reglages par defaut - rien d'ecrit`() {
         val store = MemoryStore()
         val repo = ProfileRepositoryImpl(store)
         assertEquals(Profile(), repo.profile.value)
@@ -58,7 +58,7 @@ class ProfileRepositoryTest {
     }
 
     @Test
-    fun `une sauvegarde abimee est mise de cote, la copie de secours prend le relais`() {
+    fun `une sauvegarde abimee est mise de cote - la copie de secours prend le relais`() {
         val store = MemoryStore()
         val repo = ProfileRepositoryImpl(store)
         RecordResultUseCase(repo).round()

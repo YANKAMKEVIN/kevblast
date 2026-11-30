@@ -77,7 +77,7 @@ class GameTest {
     }
 
     @Test
-    fun `poser, exploser, eliminer`() {
+    fun `poser - exploser - eliminer`() {
         val g = started()
         g.emptyArena(3 to 3, 5 to 3)
         val me = g.players[0]
@@ -127,7 +127,7 @@ class GameTest {
     }
 
     @Test
-    fun `les humains bougent selon le joystick, inverse sous malediction`() {
+    fun `les humains bougent selon le joystick - inverse sous malediction`() {
         val g = started()
         g.emptyArena(5 to 5, 11 to 9)
         val me = g.players[0]
@@ -156,7 +156,7 @@ class GameTest {
     }
 
     @Test
-    fun `humains elimines - acceleration, puis manche suivante apres le delai`() {
+    fun `humains elimines - acceleration - puis manche suivante apres le delai`() {
         val g = started(MatchSettings(humans = 1, bots = 3, goal = 5), seed = 4)
         g.players[0].shield = false
         g.players[0].alive = false

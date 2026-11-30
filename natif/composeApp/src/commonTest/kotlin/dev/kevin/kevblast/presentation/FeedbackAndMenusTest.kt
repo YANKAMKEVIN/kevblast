@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 
 class FeedbackTest {
     @Test
-    fun `chaque evenement du moteur a son son, les vibrations suivent le reglage`() {
+    fun `chaque evenement du moteur a son son - les vibrations suivent le reglage`() {
         val w = TestWorld()
         listOf(
             GameEvent.Place(1),
@@ -74,7 +74,7 @@ class FeedbackTest {
     }
 
     @Test
-    fun `la musique ne joue qu'en partie, et seulement si elle est allumee`() {
+    fun `la musique ne joue qu'en partie - et seulement si elle est allumee`() {
         val w = TestWorld()
         w.feedback.music(false)
         assertNull(w.sounds.looping)
@@ -90,7 +90,7 @@ class FeedbackTest {
     }
 
     @Test
-    fun `la banque de sons se charge, un fichier manquant n'empeche rien`() =
+    fun `la banque de sons se charge - un fichier manquant n'empeche rien`() =
         runTest {
             val w = TestWorld()
             val c = AppController(w.feedback, w.sounds)
@@ -107,7 +107,7 @@ class FeedbackTest {
 
 class NavigationTest {
     @Test
-    fun `titre, preparation, partie puis retour au titre`() {
+    fun `titre - preparation - partie puis retour au titre`() {
         val nav = AppNavigator()
         assertEquals(Route.Title, nav.current)
         assertFalse(nav.canGoBack)
@@ -123,7 +123,7 @@ class NavigationTest {
     }
 
     @Test
-    fun `le joystick suit l'axe dominant, rien pres du centre`() {
+    fun `le joystick suit l'axe dominant - rien pres du centre`() {
         assertNull(stickDir(5f, 5f, 140f))
         assertEquals(Dir.RIGHT, stickDir(40f, 10f, 140f))
         assertEquals(Dir.LEFT, stickDir(-40f, 39f, 140f))
@@ -134,7 +134,7 @@ class NavigationTest {
 
 class MenuViewModelsTest {
     @Test
-    fun `la demo du titre joue toute seule, sans son`() =
+    fun `la demo du titre joue toute seule - sans son`() =
         withMain {
             val w = TestWorld()
             val vm = TitleViewModel(w.observe, AppConfig(seed = 3, version = "9.9"))
@@ -147,7 +147,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `la preparation garde des choix coherents, comme le menu web`() =
+    fun `la preparation garde des choix coherents - comme le menu web`() =
         withMain {
             val w = TestWorld()
             val vm = SetupViewModel(w.observe, UpdateSettingsUseCase(w.repo))
@@ -176,7 +176,7 @@ class MenuViewModelsTest {
         }
 
     @Test
-    fun `reglages - musique, vibrations, effacement confirme`() =
+    fun `reglages - musique - vibrations - effacement confirme`() =
         withMain {
             val w = TestWorld()
             w.repo.update { it.copy(stats = it.stats.copy(matches = 4)) }

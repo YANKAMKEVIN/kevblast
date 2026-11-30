@@ -43,7 +43,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `le compte a rebours bipe, puis la manche commence avec la musique`() =
+    fun `le compte a rebours bipe - puis la manche commence avec la musique`() =
         withMain {
             val w = TestWorld()
             val vm = w.game()
@@ -55,7 +55,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `le joystick deplace le heros, la direction tenue survit aux images`() =
+    fun `le joystick deplace le heros - la direction tenue survit aux images`() =
         withMain {
             val vm = TestWorld().game()
             vm.untilPlay()
@@ -71,7 +71,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `un appui bref sur BOUM pose un petard, meme entre deux images`() =
+    fun `un appui bref sur BOUM pose un petard - meme entre deux images`() =
         withMain {
             val w = TestWorld()
             val vm = w.game()
@@ -84,7 +84,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `garder BOUM charge la Surcharge, relacher pose le petard charge`() =
+    fun `garder BOUM charge la Surcharge - relacher pose le petard charge`() =
         withMain {
             val vm = TestWorld().game()
             vm.untilPlay()
@@ -102,7 +102,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `la pause fige la partie, relache les commandes et coupe la musique`() =
+    fun `la pause fige la partie - relache les commandes et coupe la musique`() =
         withMain {
             val w = TestWorld()
             val vm = w.game()
@@ -153,7 +153,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `une partie jouee jusqu'au bout tient le palmares, puis la revanche repart a zero`() =
+    fun `une partie jouee jusqu'au bout tient le palmares - puis la revanche repart a zero`() =
         withMain {
             val w = TestWorld(MatchSettings(humans = 1, bots = 3, diff = 2, goal = 2))
             val vm = w.game()
@@ -202,7 +202,7 @@ class GameViewModelTest {
         }
 
     @Test
-    fun `en accelere, chaque image avance de plusieurs pas`() =
+    fun `en accelere - chaque image avance de plusieurs pas`() =
         withMain {
             val vm = TestWorld().game(AppConfig(turbo = 4, seed = TestWorld.SEED))
             assertTrue(vm.selfDriven)
