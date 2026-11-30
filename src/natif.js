@@ -50,6 +50,9 @@ export function initNatif(ui) {
       else if (a === 'menu') ui.showMenu();
       else if (a === 'exit') App.exitApp();
     });
+    // « pause » arrive dès que l'activité passe derrière (bouton accueil, appel) ; appStateChange
+    // peut n'arriver qu'au retour dans l'appli.
+    App.addListener('pause', () => toBackground());
     App.addListener('appStateChange', (/** @type {{isActive:boolean}} */ st) => { if (!st.isActive) toBackground(); });
   }
   console.info(`KEVBLAST natif prêt v${VERSION}`);
