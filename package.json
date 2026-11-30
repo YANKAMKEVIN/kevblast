@@ -1,6 +1,6 @@
 {
   "name": "kevblast",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,9 @@
     "mobile:sync": "npm run mobile:www && cap sync android",
     "mobile:icones": "node mobile/icones.mjs",
     "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
-    "mobile:test": "node tests/android.mjs"
+    "mobile:test": "node tests/android.mjs",
+    "mobile:ios": "npm run mobile:www && cap sync ios && node mobile/ios.mjs",
+    "mobile:icones-ios": "node mobile/icones-ios.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3",
@@ -25,6 +27,7 @@
   "dependencies": {
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.6.3"
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
   }
 }
