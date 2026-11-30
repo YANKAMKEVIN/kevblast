@@ -158,9 +158,10 @@ try {
   for (let i = 0; i < 60; i++) {
     const st = await state();
     if (st.mode === 'menu' || st.mode === 'demo') break;
-    if (await page.locator('#quit').isVisible().catch(() => false)) await page.click('#quit', { timeout: 3000 }).catch(() => {});
-    else if (await page.locator('#tomenu').isVisible().catch(() => false)) await page.click('#tomenu', { timeout: 3000 }).catch(() => {});
-    else if ((st.mode === 'play' || st.mode === 'countdown') && !st.paused) await sh('input keyevent KEYCODE_BACK');
+    // Clic direct dans la page : l'émulateur logiciel est trop lent pour les clics de Playwright
+    // (délai de 3 s dépassé à chaque tour). Les vrais touchers sont vérifiés plus haut.
+    const clicked = await page.evaluate(() => { for (const id of ['quit', 'tomenu']) { const b = document.getElementById(id); if (b && b.offsetParent) { b.click(); return id; } } return null; });
+    if (!clicked && (st.mode === 'play' || st.mode === 'countdown') && !st.paused) await sh('input keyevent KEYCODE_BACK');
     await sleep(1000);
   }
   check(await page.locator('#play').isVisible().catch(() => false), 'retour au menu depuis la partie');
@@ -170,7 +171,7 @@ try {
   if (!check(!top.includes(PKG), 'retour depuis le menu : l\'appli se ferme')) await diag('retour au menu');
 
   const log = await sh('logcat -d');
-  const crash = log.split('\n').filter(l => /FATAL EXCEPTION|AndroidRuntime.*dev\.kevin/.test(l));
+  const crash = log.split('\n').filter(l => /FATAL EXCEPTION|AndroidRuntime.*dev\.kevin|Fatal signal|Force removing ActivityRecord.*dev\.kevin.*app died/.test(l));
   check(crash.length === 0, `aucun plantage natif${crash.length ? ' : ' + crash.slice(0, 2).join(' | ') : ''}`);
   const jsErr = log.split('\n').filter(l => /Capacitor\/Console/.test(l) && /\sE\s|Uncaught|TypeError|ReferenceError/.test(l));
   check(jsErr.length === 0, `aucune erreur JavaScript${jsErr.length ? ' : ' + jsErr.slice(0, 3).join(' | ') : ''}`);
