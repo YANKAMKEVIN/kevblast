@@ -79,12 +79,7 @@ class GameViewModelTest {
             vm.pressBomb(0)
             vm.releaseBomb(0)
             vm.frames(1)
-            assertEquals(1, vm.game.bombs.size)
-            assertEquals(
-                0,
-                vm.game.bombs[0]
-                    .owner.human,
-            )
+            assertEquals(1, vm.game.bombs.count { it.owner.human == 0 })
             assertTrue(Sounds.place(0) in w.sounds.played)
         }
 
@@ -100,8 +95,10 @@ class GameViewModelTest {
             vm.frames(120)
             vm.releaseBomb(0)
             vm.frames(1)
-            assertEquals(1, vm.game.bombs.size)
-            assertEquals(2, vm.game.bombs[0].lvl)
+            // Les bots posent aussi leurs pétards pendant la charge : on ne compte que ceux du joueur.
+            val mine = vm.game.bombs.filter { it.owner === p }
+            assertEquals(1, mine.size)
+            assertEquals(2, mine[0].lvl)
         }
 
     @Test
