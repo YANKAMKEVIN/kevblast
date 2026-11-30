@@ -27,7 +27,7 @@ export function buildWww(out = join(ROOT, 'mobile/www')) {
   const index = join(out, 'index.html');
   const html = readFileSync(index, 'utf8')
     .replace(/<meta name="viewport"[^>]*>/,
-      '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">')
+      '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">')
     .replace(/<script type="module"/, '<script src="capacitor.js"></script>\n<script type="module"');
   writeFileSync(index, html);
   return checkWww(out);

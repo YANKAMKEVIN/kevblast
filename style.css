@@ -6,7 +6,7 @@
 :root{--res:128px;--w:min(100%,calc((100vh - var(--res))*15/13),980px);color-scheme:dark;--bg:#0c2427;--frame:#123a3d;--sand:#f3d7a0;--coral:#ff5a3c;--gold:#ffc63a;--ink:#fff6e6;--mute:#9cc8c2;--fond:none;--ciel-a:#17474a;--ciel-b:#0c2427}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--ciel-a) 0%,var(--ciel-b) 70%) fixed;transition:background-color .8s;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:10px 10px 16px}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--ciel-a) 0%,var(--ciel-b) 70%) fixed;transition:background-color .8s;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 /* décor peint de l'arène derrière le plateau (posé par decor.setBackdrop), assombri au centre */
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#000a,#0000 22%),radial-gradient(60% 70% at 50% 50%,#000a 0%,#0005 55%,#0008 100%),var(--fond) center/cover no-repeat;transition:opacity .6s}
 .top{width:var(--w);display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
@@ -71,11 +71,11 @@ body{touch-action:manipulation}
 .heroes button:focus-visible{outline:3px solid #fff}
 .pow{font-size:13px;color:var(--mute);font-weight:800;text-align:right;margin:-4px 0 6px}
 .pow b{color:var(--ink)}
-@media(max-width:700px){.ov{position:fixed;z-index:5}}
+@media(max-width:700px){.ov{position:fixed;z-index:5;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}}
 @media(max-width:600px){.keys{grid-template-columns:1fr}#hud{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}}
 /* téléphone à l'horizontale : joystick et bouton de chaque côté de l'arène */
-@media(orientation:landscape) and (max-height:520px){.touchy{--res:92px}.touchy .logo{display:none}.touchy .top{position:fixed;top:8px;right:10px;width:auto;margin:0;z-index:6}
- .touchy #hud{width:min(var(--w) + 100px,100% - 300px);grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.touchy .card{padding:4px 6px}.touchy .card small{display:none}.touchy .card canvas{width:28px;height:28px}.touchy .card b{font-size:15px;overflow:hidden;text-overflow:ellipsis}.touchy #touch{position:fixed;left:0;right:0;bottom:14px;width:auto;max-width:none;margin:0;padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right));pointer-events:none}
+@media(orientation:landscape) and (max-height:520px){.touchy{--res:92px}.touchy .logo{display:none}.touchy .top{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:auto;margin:0;z-index:6}
+ .touchy #hud{width:min(var(--w) + 100px,100% - 300px);grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.touchy .card{padding:4px 6px}.touchy .card small{display:none}.touchy .card canvas{width:28px;height:28px}.touchy .card b{font-size:15px;overflow:hidden;text-overflow:ellipsis}.touchy #touch{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));width:auto;max-width:none;margin:0;padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right));pointer-events:none}
  .touchy #touch>*{pointer-events:auto}.touchy #pad{width:128px;height:128px}.touchy #tb{width:100px;height:100px}}
 .ver{margin:10px 0 0;font-size:12px;color:var(--mute);opacity:.7}
 .palm b{white-space:nowrap}

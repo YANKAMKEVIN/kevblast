@@ -25,7 +25,7 @@ function capacitor() {
   return C && typeof C.isNativePlatform === 'function' && C.isNativePlatform() ? C : null;
 }
 
-/** Vrai dans l'appli Android. */
+/** Vrai dans l'appli (Android ou iOS). */
 export const isNative = () => !!capacitor();
 
 /** @param {{togglePause:()=>void, showMenu:()=>void}} ui */
@@ -38,7 +38,8 @@ export function initNatif(ui) {
 
   const C = capacitor();
   if (!C) return;
-  document.documentElement.classList.add('natif');
+  const ios = typeof C.getPlatform === 'function' && C.getPlatform() === 'ios';
+  document.documentElement.classList.add('natif', ios ? 'ios' : 'android');
   // Toujours passer par registerPlugin : il renvoie le mandataire qui parle au plugin natif
   // (un éventuel Capacitor.Plugins.App hérité n'enregistre pas les écouteurs).
   const App = typeof C.registerPlugin === 'function' ? C.registerPlugin('App') : C.Plugins && C.Plugins.App;
@@ -50,7 +51,8 @@ export function initNatif(ui) {
       console.info(`KEVBLAST retour : ${a}`);
       if (a === 'pause' || a === 'resume') ui.togglePause();
       else if (a === 'menu') ui.showMenu();
-      else if (a === 'exit') App.exitApp();
+      // iOS : une appli ne se ferme jamais d'elle-même (règle de l'App Store) ; le glisser du bord gauche ne quitte pas.
+      else if (a === 'exit' && !ios) App.exitApp();
     });
     // « pause » arrive dès que l'activité passe derrière (bouton accueil, appel) ; appStateChange
     // peut n'arriver qu'au retour dans l'appli.
