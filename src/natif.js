@@ -43,7 +43,9 @@ export function initNatif(ui) {
   // (un éventuel Capacitor.Plugins.App hérité n'enregistre pas les écouteurs).
   const App = typeof C.registerPlugin === 'function' ? C.registerPlugin('App') : C.Plugins && C.Plugins.App;
   if (App && typeof App.addListener === 'function') {
-    App.addListener('backButton', () => {
+    // Retour et arrière-plan : événements « kevretour » / « kevpause » / « kevreprise » envoyés au document
+    // par MainActivity. Les écouteurs du plugin App peuvent être effacés par Capacitor au démarrage de la page.
+    document.addEventListener('kevretour', () => {
       const a = backAction(S.mode, S.paused);
       console.info(`KEVBLAST retour : ${a}`);
       if (a === 'pause' || a === 'resume') ui.togglePause();
@@ -52,7 +54,7 @@ export function initNatif(ui) {
     });
     // « pause » arrive dès que l'activité passe derrière (bouton accueil, appel) ; appStateChange
     // peut n'arriver qu'au retour dans l'appli.
-    App.addListener('pause', () => toBackground());
+    document.addEventListener('kevpause', () => toBackground());
     App.addListener('appStateChange', (/** @type {{isActive:boolean}} */ st) => { if (!st.isActive) toBackground(); });
   }
   console.info(`KEVBLAST natif prêt v${VERSION}`);
