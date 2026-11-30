@@ -83,32 +83,45 @@ class ArenaPainter {
         art: ArenaArt,
         common: CommonArt,
         text: TextPainter,
-    ): Unit = with(scope) {
-        val th = Arena.entries[game.arena]
-        val raw = now - lastNow
-        lastNow = now
-        governor(raw)
-        ambience.update(th, raw.coerceIn(0.0, MAX_DT).toFloat())
-        val k = size.width / ARENA_W
-        sprites.setScale(k)
-        val fl = floorFor(game, art, k)
-        clipRect {
-            inArena(k) {
-                val sh = game.shake.toFloat()
-                translate((deco.nextFloat() - 0.5f) * sh, (deco.nextFloat() - 0.5f) * sh) {
-                    zoom(game) {
-                        drawImageRect(fl)
-                        scene(game, th, now, art, common, text)
-                        drawLighting(halos, if (lowFx && !th.night) 0f else th.dark, argb(th.shade), lightsOf(game, th, now), glowFor(th))
-                        particles(game)
-                        ambience.draw(this, th, now, halos)
-                        floatTexts(game, text)
+    ): Unit =
+        with(scope) {
+            val th = Arena.entries[game.arena]
+            val raw = now - lastNow
+            lastNow = now
+            governor(raw)
+            ambience.update(th, raw.coerceIn(0.0, MAX_DT).toFloat())
+            val k = size.width / ARENA_W
+            sprites.setScale(k)
+            val fl = floorFor(game, art, k)
+            clipRect {
+                inArena(k) {
+                    val sh = game.shake.toFloat()
+                    translate((deco.nextFloat() - 0.5f) * sh, (deco.nextFloat() - 0.5f) * sh) {
+                        zoom(game) {
+                            drawImageRect(fl)
+                            scene(game, th, now, art, common, text)
+                            drawLighting(
+                                halos,
+                                if (lowFx &&
+                                    !th.night
+                                ) {
+                                    0f
+                                } else {
+                                    th.dark
+                                },
+                                argb(th.shade),
+                                lightsOf(game, th, now),
+                                glowFor(th),
+                            )
+                            particles(game)
+                            ambience.draw(this, th, now, halos)
+                            floatTexts(game, text)
+                        }
                     }
+                    overlayTexts(game, text)
                 }
-                overlayTexts(game, text)
             }
         }
-    }
 
     private fun glowFor(th: Arena) =
         when {
