@@ -30,7 +30,7 @@ class TitleViewModel(
     Scene {
     private val driver = SceneDriver(turbo = 1)
 
-    override val game: Game = Game(config.seed ?: Random.nextInt()).apply { startMatch(demo = true) }
+    override val game: Game = Game((config.seed ?: Random.nextInt()).toLong()).apply { startMatch(demo = true) }
     override val now: Double get() = driver.now
     override val frame: StateFlow<Long> = driver.frame
 

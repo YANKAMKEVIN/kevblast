@@ -43,7 +43,7 @@ class GameViewModel(
     Scene {
     private val driver = SceneDriver(deps.config.turbo)
 
-    override val game: Game = Game(deps.config.seed ?: Random.nextInt())
+    override val game: Game = Game((deps.config.seed ?: Random.nextInt()).toLong())
     override val now: Double get() = driver.now
     override val frame: StateFlow<Long> = driver.frame
 

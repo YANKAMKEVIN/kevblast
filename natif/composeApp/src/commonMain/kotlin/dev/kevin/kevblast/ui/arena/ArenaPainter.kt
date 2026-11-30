@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotateRad
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -82,7 +83,7 @@ class ArenaPainter {
         art: ArenaArt,
         common: CommonArt,
         text: TextPainter,
-    ) = with(scope) {
+    ): Unit = with(scope) {
         val th = Arena.entries[game.arena]
         val raw = now - lastNow
         lastNow = now

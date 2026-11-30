@@ -347,7 +347,7 @@ private const val HALO_SCALE = 0.8f
 
 /** Pilier intérieur qui porte une lanterne : tous la nuit, un sur quatre le jour. */
 private fun isLampPillar(
-    cell: Cell,
+    cell: Int,
     x: Int,
     y: Int,
     night: Boolean,
