@@ -19,6 +19,12 @@ Hors ligne : `npm start`, puis http://localhost:8000. Le jeu est découpé en mo
 - Sur téléphone : joystick et bouton BOUM sous l'arène
 - Échap ou P : pause. M : couper la musique
 
+## Première partie
+
+L'accueil n'a qu'un gros bouton, « Jouer », sous le pouce ; le héros se choisit avec les flèches autour de son portrait, et le reste (joueurs, bots, manches, commandes) est rangé dans « Réglages et commandes ». Un toucher, et la partie démarre.
+
+À la toute première manche, une main fantôme désigne le bouton BOUM (la touche Espace au clavier) : le reste de l'écran s'assombrit jusqu'au premier pétard, puis la main s'en va pour de bon (retenu dans la sauvegarde). En fin de partie, les titres de victoire changent d'une fois à l'autre, une phrase nomme la performance et la prochaine récompense arrive en dernier ; après une défaite, l'écran dit ce qui t'a éliminé (ta propre flamme, celle d'un adversaire ou la Finale) et « Revanche » relance en un toucher.
+
 ## La Surcharge (mécanique signature)
 
 Garde la touche bombe enfoncée pour charger ton pétard :
@@ -81,7 +87,13 @@ HTML, CSS et JavaScript sans dépendance ni étape de construction : dessin sur 
 | `src/decor.js` | Décor des arènes : sol, piliers, caisses, clôture et guirlandes, fond peint, ambiance animée |
 | `src/lumiere.js` | Éclairage : obscurité teintée et halos des lanternes, mèches et flammes |
 | `src/input.js` | Clavier, manettes, commandes tactiles |
-| `src/ui.js` | Menu, barre des joueurs, écrans de manche, de victoire et de pause |
+| `src/ui.js` | Enchaînement accueil -> partie -> fin, barre des joueurs, horloge, pause |
+| `src/menu.js` | Accueil à un seul gros bouton « Jouer » et fenêtre des réglages et commandes |
+| `src/fin.js` | Écrans de fin de manche et de partie (éléments en file, toutes les 300 ms) |
+| `src/praise.js` | Fin de partie sans DOM : titres de victoire, phrase de performance, raison d'une élimination, prochaine récompense |
+| `src/guide.js` | Premier geste guidé, sans DOM : quoi désigner selon l'état |
+| `src/coach.js` | Main fantôme et bulle du premier geste (DOM) |
+| `src/profil.js` | Sauvegarde chargée au démarrage, partagée par l'interface |
 | `src/audio.js` | Sons et musique |
 | `src/main.js` | Boucle de jeu |
 | `src/natif.js` | Appli Android : bouton retour, pause en arrière-plan (aussi dans le navigateur) |
@@ -91,7 +103,7 @@ HTML, CSS et JavaScript sans dépendance ni étape de construction : dessin sur 
 Le même jeu, emballé avec [Capacitor](https://capacitorjs.com) dans une vraie appli Android (`dev.kevin.kevblast`), qui marche sans connexion :
 
 - Plein écran (barres système masquées, un glissement depuis le bord les rappelle), écran toujours allumé pendant qu'on joue, portrait comme paysage, caméra perforée du Galaxy S24 évitée.
-- Bouton retour du téléphone : met la partie en pause, puis la reprend ; après la victoire, revient au menu ; depuis le menu, ferme l'appli. Entre deux manches il ne fait rien (pas de sortie par erreur).
+- Bouton retour du téléphone : met la partie en pause, puis la reprend ; après la victoire, revient au menu ; ferme les réglages s'ils sont ouverts ; depuis l'accueil, ferme l'appli. Entre deux manches il ne fait rien (pas de sortie par erreur).
 - Appel, verrouillage, autre appli : la partie se met en pause et le son se coupe (aussi dans le navigateur quand l'onglet est caché).
 - Icône et écran de démarrage tirés des visuels peints (Kev sur le ciel de feux d'artifice de l'affiche), générés par `npm run mobile:icones`.
 - Polices embarquées (`fonts/`, licence OFL) : plus aucun appel à Google Fonts, ni dans l'appli ni sur le web.
@@ -135,7 +147,7 @@ open ios/App/App.xcodeproj
 
 ## Sauvegarde
 
-Les réglages (joueurs, héros, bots, manches), la musique et le palmarès (parties jouées, titres par héros) sont gardés dans le navigateur (`localStorage`, clé `kevblast.sauvegarde`). Le format est versionné : toute évolution ajoute une étape à `migrate()` dans `src/save.js`. Une sauvegarde abîmée ou venant d'une version plus récente n'est jamais écrasée en silence : elle est mise de côté sous `kevblast.sauvegarde.abimee` et le jeu repart des réglages par défaut. Si le stockage est bloqué (navigation privée), le jeu fonctionne sans sauvegarder.
+Les réglages (joueurs, héros, bots, manches), la musique, le premier geste guidé (fait ou non) et le palmarès (parties jouées, titres par héros) sont gardés dans le navigateur (`localStorage`, clé `kevblast.sauvegarde`). Le format est versionné : toute évolution ajoute une étape à `migrate()` dans `src/save.js`. Une sauvegarde abîmée ou venant d'une version plus récente n'est jamais écrasée en silence : elle est mise de côté sous `kevblast.sauvegarde.abimee` et le jeu repart des réglages par défaut. Si le stockage est bloqué (navigation privée), le jeu fonctionne sans sauvegarder.
 
 ## Tests
 
@@ -147,6 +159,7 @@ npm run types         # vérification des types
 npm run unit          # règles, bots, héros, sauvegarde, 11 parties complètes simulées (Node, ~5 s)
 npm run smoke         # fumée : ordinateur, iPhone SE, Pixel 7 couché (captures dans test-results/)
 npm run partie        # partie complète dans Chromium : menu -> champion -> sauvegarde -> rechargement
+npm run grille        # grille top 10 en portrait (412 × 915, 360 × 640) : accueil, premier geste, contrastes, cibles, fins
 npm run mobile:test   # parcours complet de l'appli sur Android (téléphone branché ou émulateur)
 ```
 
