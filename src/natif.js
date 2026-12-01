@@ -28,7 +28,7 @@ function capacitor() {
 /** Vrai dans l'appli (Android ou iOS). */
 export const isNative = () => !!capacitor();
 
-/** @param {{togglePause:()=>void, showMenu:()=>void}} ui */
+/** @param {{togglePause:()=>void, showMenu:()=>void, fermerFenetre?:()=>boolean}} ui */
 export function initNatif(ui) {
   const toBackground = () => {
     if ((S.mode === 'play' || S.mode === 'countdown') && !S.paused) ui.togglePause();
@@ -49,6 +49,8 @@ export function initNatif(ui) {
     document.addEventListener('kevretour', () => {
       const a = backAction(S.mode, S.paused);
       console.info(`KEVBLAST retour : ${a}`);
+      // Réglages ouverts sur l'accueil : le retour les ferme (sans quitter l'appli).
+      if (a === 'exit' && ui.fermerFenetre?.()) return;
       if (a === 'pause' || a === 'resume') ui.togglePause();
       else if (a === 'menu') ui.showMenu();
       // iOS : une appli ne se ferme jamais d'elle-même (règle de l'App Store) ; le glisser du bord gauche ne quitte pas.

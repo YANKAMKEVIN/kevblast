@@ -1,5 +1,5 @@
 // Partie complète jouée de bout en bout dans un vrai navigateur (Chromium) :
-// menu -> réglages -> partie (1 joueur + 3 bots, en accéléré) -> champion ->
+// accueil -> réglages -> partie (1 joueur + 3 bots, en accéléré) -> champion ->
 // palmarès sauvegardé -> rechargement -> réglages et palmarès retrouvés ->
 // sauvegarde abîmée mise de côté sans planter.
 // Lancer : npm run partie
@@ -39,8 +39,12 @@ try {
   await page.evaluate(() => document.fonts.ready);
   check(await page.evaluate(() => document.fonts.check('20px "Lilita One"') && document.fonts.check('800 16px Nunito') && [...document.fonts].some(f => f.family.includes('Lilita') && f.status === 'loaded')), 'polices embarquées chargées (aucun appel à Google Fonts)');
   await page.screenshot({ path: `${OUT}/partie-0-menu.png` });
+  // Les réglages sont rangés derrière un bouton discret de l'accueil (un seul gros bouton « Jouer »).
+  await page.click('#reglages');
   await page.click('.seg[data-k=goal] button[data-v="2"]');
   await page.click('.heroes[data-k=h1] button[data-v="2"]');
+  await page.keyboard.press('Escape');
+  check(await page.locator('#play').isVisible(), 'Échap ferme les réglages et ramène à l\'accueil');
   await page.click('#play');
   check(await page.locator('#ov').isHidden(), 'la partie démarre');
   await page.screenshot({ path: `${OUT}/partie-1-debut.png` });
@@ -61,13 +65,17 @@ try {
   await page.screenshot({ path: `${OUT}/partie-2-champion.png` });
 
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('kevblast.sauvegarde') || 'null'));
-  check(save?.version === 1, 'sauvegarde écrite, version 1');
+  check(save?.version === 2 && typeof save?.guide === 'boolean', 'sauvegarde écrite, version 2 (drapeau du premier geste guidé)');
   check(save?.stats.matches === 1, 'palmarès : 1 partie jouée');
   check(save?.stats.titles.reduce((a, b) => a + b, 0) === 1, 'palmarès : 1 titre attribué');
   check(save?.settings.goal === 2 && save?.settings.h1 === 2, 'réglages sauvegardés (2 manches, héros Pip)');
 
+  // « Revanche » seulement après une défaite (un bot champion), « Rejouer » après une victoire.
+  const relance = await page.locator('#again').innerText();
+  const gagne = await page.evaluate(() => window.__kev.S.players.some(p => p.human >= 0 && p.wins >= window.__kev.S.cur.goal));
+  check(relance === (gagne ? 'Rejouer' : 'Revanche'), `bouton de relance « ${relance} » après une ${gagne ? 'victoire' : 'défaite'}`);
   await page.click('#again');
-  check(await page.locator('#ov').isHidden(), 'Revanche relance une partie');
+  check(await page.locator('#ov').isHidden(), `« ${relance} » relance une partie en un toucher`);
   // Téléphone verrouillé, appel, autre appli : le jeu passe en arrière-plan.
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
   check(await page.evaluate(() => window.__kev.S.paused) && await page.locator('#resume').isVisible(), 'jeu caché (arrière-plan) : pause automatique');
@@ -76,6 +84,7 @@ try {
   await page.click('#quit');
   await page.reload();
   await page.waitForSelector('#play');
+  await page.click('#reglages');
   check(await page.locator('.seg[data-k=goal] button[data-v="2"]').getAttribute('aria-pressed') === 'true', 'après rechargement : réglage des manches retrouvé');
   check(await page.locator('.heroes[data-k=h1] button[data-v="2"]').getAttribute('aria-pressed') === 'true', 'après rechargement : héros retrouvé');
   check((await page.locator('.palm').innerText()).includes('1 partie'), 'après rechargement : palmarès affiché');

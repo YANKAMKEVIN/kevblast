@@ -53,7 +53,7 @@ export function startMatch(demo){
  S.round=0;S.arena=Math.floor(rnd()*5);startRound()}
 export function startRound(){
  S.round++;S.arena=(S.arena+1)%5;S.texts=[];S.slow=0;S.grid=genMap(S.arena);S.bombs=[];S.flames=[];S.pows=[];S.parts=[];S.breaks=[];S.falls=[];S.time=ROUND;S.ff=0;S.sdQueue=[];S.sdT=0;S.endT=0;
- S.players.forEach((p,i)=>{const h=HEROES.indexOf(p.hero);Object.assign(p,{x:SPAWN[i][0]+.5,y:SPAWN[i][1]+.5,alive:true,speed:h===1?CAPS.turboSpeed:CAPS.baseSpeed,bombs:h===2?2:1,range:h===0?3:2,shield:h===3,inv:0,charge:-1,active:0,deadT:0,dirs:[],dir:{x:0,y:1},kick:false,curse:null,curseCd:0,prevB:false,moving:false});p.ai={path:[],t:0,stuck:0,lx:0,ly:0,chargeT:0}});
+ S.players.forEach((p,i)=>{const h=HEROES.indexOf(p.hero);Object.assign(p,{x:SPAWN[i][0]+.5,y:SPAWN[i][1]+.5,alive:true,speed:h===1?CAPS.turboSpeed:CAPS.baseSpeed,bombs:h===2?2:1,range:h===0?3:2,shield:h===3,inv:0,charge:-1,active:0,deadT:0,dirs:[],dir:{x:0,y:1},kick:false,curse:null,curseCd:0,prevB:false,moving:false,ko:null});p.ai={path:[],t:0,stuck:0,lx:0,ly:0,chargeT:0}});
  S.floor=null;S.banner={text:ARENAS[S.arena],t:2.2};
  if(S.mode!=='demo'){S.mode='countdown';S.cd=3.2;S.lastBeep=4}
  hooks.hud()}
@@ -88,8 +88,8 @@ export function explode(b){
  const cells=blastCells(b.x,b.y,b.range,b.pierce,S.grid);
  S.shake=Math.min(14,S.shake+5+b.lvl*3);sfx.boom(b.lvl);
  for(const c of cells){
-  const ex=S.flames.find(f=>f.x===c.x&&f.y===c.y);if(ex){ex.t=FLAME;if(c.o==='c')ex.o='c';else if(ex.o!==c.o&&ex.o!=='c')ex.o='c';ex.lvl=Math.max(ex.lvl,b.lvl)}
-  else S.flames.push({x:c.x,y:c.y,o:c.o,t:FLAME,lvl:b.lvl});
+  const ex=S.flames.find(f=>f.x===c.x&&f.y===c.y);if(ex){ex.t=FLAME;if(c.o==='c')ex.o='c';else if(ex.o!==c.o&&ex.o!=='c')ex.o='c';ex.lvl=Math.max(ex.lvl,b.lvl);ex.by=b.owner.id}
+  else S.flames.push({x:c.x,y:c.y,o:c.o,t:FLAME,lvl:b.lvl,by:b.owner.id});
   if(c.soft){S.grid[c.y][c.x]=0;S.breaks.push({x:c.x,y:c.y,t:0});for(let k=0;k<10;k++)part(c.x+.5,c.y+.5,'chip')}
   const bb=bombAt(c.x,c.y);if(bb&&bb.t>.08)bb.t=.08;
   const pw=powAt(c.x,c.y);if(pw&&!c.soft){S.pows.splice(S.pows.indexOf(pw),1);for(let k=0;k<6;k++)part(c.x+.5,c.y+.5,'spark')}
@@ -110,10 +110,11 @@ export function releaseBomb(p){if(p.charge>=0){const l=chargeLevel(p.charge);p.c
 export function floatText(x,y,text,col){if(S.mode!=='demo')S.texts.push({x,y,text,col,t:0})}
 export function giveCurse(p,type){const ks=Object.keys(CURSES);type=type||ks[Math.floor(rnd()*ks.length)];if(type==='reverse'&&p.human<0)type='slow';
  p.curse={type,t:10};floatText(p.x,p.y-.6,CURSES[type],'#d9a8ff');hooks.hud()}
-export function kill(p){if(!p.alive)return;if(p.inv>0)return;
+/** @param {Player} p @param {import('./state.js').Ko} [ko] ce qui l'élimine (affiché au joueur, sans effet sur la partie) */
+export function kill(p,ko){if(!p.alive)return;if(p.inv>0)return;
  if(p.shield){p.shield=false;p.inv=1.4;sfx.shield();for(let k=0;k<14;k++)part(p.x,p.y,'spark','#9ff');return}
  floatText(p.x,p.y-1.1,line(p.hero.ko,S.round+p.id),p.hero.lt);
- p.alive=false;p.deadT=0;p.charge=-1;p.curse=null;sfx.die();
+ p.alive=false;p.ko=ko||null;p.deadT=0;p.charge=-1;p.curse=null;sfx.die();
  if(S.mode==='play'&&S.players.filter(q=>q.alive).length<=1&&S.slow<=0){S.slow=1.5;S.focus={x:p.x,y:p.y};floatText(p.x,p.y-.8,'K.O. !','#ffc63a')}S.shake+=6;for(let k=0;k<30;k++)part(p.x,p.y,'confetti');for(let k=0;k<12;k++)part(p.x,p.y,'spark',p.hero.col);hooks.hud()}
 export function update(dt){
  if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
@@ -136,7 +137,7 @@ export function update(dt){
  for(const f of S.falls){f.t+=dt;if(f.t>=.35&&!f.done){f.done=true;S.grid[f.y][f.x]=1;sfx.slam();S.shake+=2;
   const b=bombAt(f.x,f.y);if(b){S.bombs.splice(S.bombs.indexOf(b),1);b.owner.active=Math.max(0,b.owner.active-1)}
   const pw=powAt(f.x,f.y);if(pw)S.pows.splice(S.pows.indexOf(pw),1);
-  for(const p of S.players)if(p.alive&&Math.floor(p.x)===f.x&&Math.floor(p.y)===f.y){p.inv=0;p.shield=false;kill(p)}
+  for(const p of S.players)if(p.alive&&Math.floor(p.x)===f.x&&Math.floor(p.y)===f.y){p.inv=0;p.shield=false;kill(p,{kind:'finale'})}
   for(let k=0;k<8;k++)part(f.x+.5,f.y+.9,'chip','#2f8a80')}}
  S.falls=S.falls.filter(f=>f.t<.6);
  for(const b of S.bombs){if(b.vx||b.vy){if(b.off===0){const nx=b.x+b.vx,ny=b.y+b.vy;if(cell(nx,ny)!==0||bombAt(nx,ny)||powAt(nx,ny)||S.players.some(q=>q.alive&&Math.floor(q.x)===nx&&Math.floor(q.y)===ny)){b.vx=b.vy=0}}
@@ -155,7 +156,7 @@ export function update(dt){
    if(p.charge>=0){p.charge+=dt;const l=chargeLevel(p.charge);if(l>p.chargeLvl){p.chargeLvl=l;sfx.charge(l)}}}}
   else{botUpdate(p,dt);p.moving=p.ai.path.length>0}
   const cx=Math.floor(p.x),cy=Math.floor(p.y);
-  if(flameAt(cx,cy))kill(p);
+  const fl=flameAt(cx,cy);if(fl)kill(p,{kind:'flamme',by:fl.by});
   const pw=powAt(cx,cy);if(pw&&p.alive){S.pows.splice(S.pows.indexOf(pw),1);
    if(pw.type==='bomb')p.bombs=Math.min(CAPS.bombs,p.bombs+1);else if(pw.type==='fire')p.range=Math.min(CAPS.range,p.range+1);else if(pw.type==='speed')p.speed=Math.min(CAPS.speed,p.speed+CAPS.speedStep);
    else if(pw.type==='shield')p.shield=true;else if(pw.type==='kick')p.kick=true;else if(pw.type==='max')p.range=CAPS.range;

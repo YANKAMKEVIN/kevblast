@@ -7,15 +7,16 @@
  * des valeurs par défaut. */
 
 export const KEY = 'kevblast.sauvegarde';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** @typedef {import('./state.js').Settings} Settings */
 /** @typedef {{matches:number,rounds:number,titles:number[]}} Stats */
-/** @typedef {{version:number,settings:Settings,music:boolean,stats:Stats}} SaveData */
+/** `guide` : le premier geste guidé (main fantôme sur BOUM) a été fait, il ne revient plus.
+ * @typedef {{version:number,settings:Settings,music:boolean,guide:boolean,stats:Stats}} SaveData */
 
 /** @returns {SaveData} */
 export function defaults() {
-  return { version: SAVE_VERSION, settings: { humans: 1, bots: 3, diff: 1, goal: 3, h1: 0, h2: 1 }, music: true, stats: { matches: 0, rounds: 0, titles: [0, 0, 0, 0] } };
+  return { version: SAVE_VERSION, settings: { humans: 1, bots: 3, diff: 1, goal: 3, h1: 0, h2: 1 }, music: true, guide: false, stats: { matches: 0, rounds: 0, titles: [0, 0, 0, 0] } };
 }
 
 /** @param {unknown} v @param {number} lo @param {number} hi */
@@ -27,10 +28,17 @@ export function migrate(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
   const v = d.version;
   if (!Number.isInteger(v) || v < 1 || v > SAVE_VERSION) return null;
-  const out = structuredClone(d);
-  // Étapes futures, à chaîner ici :
-  // if (out.version === 1) { out = v1ToV2(out); }
+  let out = structuredClone(d);
+  if (out.version === 1) out = v1ToV2(out);
+  // Étapes futures, à chaîner ici : if (out.version === 2) out = v2ToV3(out);
   return out;
+}
+
+/** v1 -> v2 : drapeau du premier geste guidé. Un joueur qui a déjà joué une manche n'a plus besoin de la main.
+ * @param {any} d */
+export function v1ToV2(d) {
+  const st = d.stats && typeof d.stats === 'object' ? d.stats : {};
+  return { ...d, version: 2, guide: (Number(st.rounds) || 0) > 0 || (Number(st.matches) || 0) > 0 };
 }
 
 /** @param {any} d @returns {d is SaveData} */
@@ -40,7 +48,7 @@ export function isValid(d) {
   if (!s || !intIn(s.humans, 1, 2) || !intIn(s.bots, 0, 3) || !intIn(s.diff, 0, 2) || ![2, 3, 5].includes(s.goal)) return false;
   if (!intIn(s.h1, 0, 3) || !intIn(s.h2, 0, 3)) return false;
   if (s.humans + s.bots < 2 || s.humans + s.bots > 4) return false;
-  if (typeof d.music !== 'boolean') return false;
+  if (typeof d.music !== 'boolean' || typeof d.guide !== 'boolean') return false;
   const st = d.stats;
   if (!st || !intIn(st.matches, 0, 1e9) || !intIn(st.rounds, 0, 1e9)) return false;
   if (!Array.isArray(st.titles) || st.titles.length !== 4 || !st.titles.every((/** @type {unknown} */ n) => intIn(n, 0, 1e9))) return false;

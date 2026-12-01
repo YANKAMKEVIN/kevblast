@@ -4,13 +4,14 @@ import { COLS, ROWS, ROUND } from './config.js';
 
 /**
  * @typedef {{x:number,y:number,t:number,owner:Player,lvl:number,range:number,pierce:number,age:number,vx:number,vy:number,off:number}} Bomb
- * @typedef {{x:number,y:number,o:string,t:number,lvl:number}} Flame
+ * @typedef {{x:number,y:number,o:string,t:number,lvl:number,by?:number}} Flame  `by` : id du joueur dont le pétard a soufflé cette flamme
+ * @typedef {{kind:'flamme'|'finale',by?:number}} Ko  ce qui a éliminé un joueur (pour lui dire pourquoi)
  * @typedef {{x:number,y:number,type:string,t:number}} Pow
  * @typedef {{type:string,t:number}} Curse
  * @typedef {{path:{x:number,y:number}[],t:number,stuck:number,lx:number,ly:number,chargeT:number,flee?:boolean,esc?:{x:number,y:number}[]}} Brain
  * @typedef {{id:number,hero:import('./config.js').Hero,human:number,x:number,y:number,alive:boolean,speed:number,bombs:number,range:number,
  *   shield:boolean,inv:number,charge:number,chargeLvl:number,dir:{x:number,y:number},walk:number,active:number,wins:number,deadT:number,
- *   dirs:string[],ai:Brain,kick?:boolean,curse?:Curse|null,curseCd?:number,prevB?:boolean,moving?:boolean,padDir?:number[]|null}} Player
+ *   dirs:string[],ai:Brain,kick?:boolean,curse?:Curse|null,curseCd?:number,prevB?:boolean,moving?:boolean,padDir?:number[]|null,ko?:Ko|null}} Player
  * @typedef {{humans:number,bots:number,diff:number,goal:number,h1:number,h2:number}} Settings
  */
 
@@ -41,8 +42,9 @@ export const S = {
   /** @type {{text:string,t:number}|null} */ banner: null,
 };
 
-/** Joystick et bouton tactiles du joueur 1. */
-export const touch = /** @type {{dir:number[]|null,b:boolean}} */ ({ dir: null, b: false });
+/** Joystick et bouton tactiles du joueur 1. `coup` retient un toucher de BOUM plus bref qu'une
+ * image (posé et levé entre deux lectures), pour qu'aucun toucher ne reste sans effet. */
+export const touch = /** @type {{dir:number[]|null,b:boolean,coup:boolean}} */ ({ dir: null, b: false, coup: false });
 
 /**
  * Ce que la logique annonce à l'interface (sans dépendre du DOM : les tests
