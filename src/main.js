@@ -6,7 +6,8 @@ import { update } from './rules.js';
 import { initRender, draw, setNow } from './render.js';
 import { initInput, pollInputs, ui } from './input.js';
 import { loadArt } from './art.js';
-import { initUi, showMenu, togglePause, toggleMusic, updateClock, buildHud, timing } from './ui.js';
+import { initUi, showMenu, togglePause, toggleMusic, updateClock, buildHud, timing, fermerFenetre } from './ui.js';
+import { updateCoach } from './coach.js';
 import { initNatif } from './natif.js';
 
 const params = new URLSearchParams(location.search);
@@ -19,7 +20,7 @@ initRender(/** @type {HTMLCanvasElement} */ (document.getElementById('cv')));
 ui.togglePause = togglePause; ui.toggleMusic = toggleMusic;
 initInput();
 initUi();
-initNatif({ togglePause, showMenu });
+initNatif({ togglePause, showMenu, fermerFenetre });
 
 let last = performance.now();
 /** @param {number} t */
@@ -28,6 +29,7 @@ function frame(t) {
   try { pollInputs(); } catch (e) { /* manette débranchée */ }
   for (let i = 0; i < turbo; i++) step(turbo > 1 ? 1 / 60 : dt);
   updateClock();
+  updateCoach();
   try { draw(); } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
 }
