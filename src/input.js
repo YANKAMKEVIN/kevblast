@@ -17,7 +17,7 @@ function padState(g){if(!g)return null;let dx=0,dy=0;const ax=g.axes[0]||0,ay=g.
 let padPrev={a:false,start:false};
 export function pollInputs(){const ps=pads();
  for(const p of S.players){if(p.human<0)continue;const st=padState(ps[p.human]);p.padDir=st&&(st.dx||st.dy)?[st.dx,st.dy]:null;
-  const b=!!(st&&st.b)||(p.human===0&&touch.b);if(b&&!p.prevB)pressBomb(p);if(!b&&p.prevB)releaseBomb(p);p.prevB=b}
+  const b=!!(st&&st.b)||(p.human===0&&(touch.b||touch.coup));if(p.human===0)touch.coup=false;if(b&&!p.prevB)pressBomb(p);if(!b&&p.prevB)releaseBomb(p);p.prevB=b}
  const g=padState(ps[0]);if(!g)return;
  if(g.start&&!padPrev.start){if(S.mode==='menu'||S.mode==='demo')click('play');else if(S.mode==='over')click('again');else ui.togglePause()}
  if(g.b&&!padPrev.a){if(S.paused)click('resume');else if(S.mode==='demo')click('play');else if(S.mode==='over')click('again')}
@@ -31,7 +31,7 @@ export function initInput(){
  pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);audio();setPad(e)});
  pad.addEventListener('pointermove',e=>{if(pad.hasPointerCapture(e.pointerId))setPad(e)});
  const up=()=>{touch.dir=null;knob.style.transform=''};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
- tb.addEventListener('pointerdown',e=>{e.preventDefault();audio();touch.b=true;tb.classList.add('on')});
+ tb.addEventListener('pointerdown',e=>{e.preventDefault();audio();touch.b=true;touch.coup=true;tb.classList.add('on')});
  const tup=()=>{touch.b=false;tb.classList.remove('on')};tb.addEventListener('pointerup',tup);tb.addEventListener('pointercancel',tup);tb.addEventListener('pointerleave',tup);
  tb.addEventListener('contextmenu',e=>e.preventDefault())}
 /** @param {number} i */
