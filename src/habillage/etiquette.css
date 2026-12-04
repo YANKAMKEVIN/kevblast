@@ -1,0 +1,56 @@
+/* FORME DE BOUTON : l'étiquette du paquet de pétards (action principale : or imprimé, coins coupés,
+   filet rouge intérieur, tranche plus sombre en bas) et le ticket de manège (actions secondaires :
+   papier blanc, encre rouge, encoches, talon perforé). Le contour de focus est dessiné À L'INTÉRIEUR
+   (clip-path et mask coupent tout ce qui dépasse). */
+.go{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:inline-grid;place-items:center;text-align:center;min-height:56px;min-width:200px;padding:13px 26px 16px;
+ font:20px/1.1 'Rubik Mono One',sans-serif;word-spacing:-.35em;color:var(--nuit);background:linear-gradient(var(--jaune) calc(100% - 6px),var(--jaune-fonce) 0);
+ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+ box-shadow:inset 0 0 0 4px var(--jaune),inset 0 0 0 6px var(--rouge);transition:transform .1s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(2px)}
+.go:focus-visible{box-shadow:inset 0 0 0 4px var(--nuit),inset 0 0 0 7px var(--blanc),inset 0 0 0 9px var(--nuit)}
+
+.ticket{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:stretch;min-height:48px;background:var(--blanc);color:var(--rouge);
+ -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
+ mask:radial-gradient(circle 7px at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat;
+ box-shadow:0 3px 0 #0000;transition:transform .1s}
+.ticket:hover{transform:translateY(-1px) rotate(-.6deg)}.ticket:active{transform:translateY(1px)}
+.ticket .talon{display:grid;place-items:center;padding:0 9px 0 14px;border-right:2px dashed var(--rouge);font:13px/1 'Rubik Mono One',sans-serif}
+.ticket .talon:empty{display:none}
+.ticket-txt{display:grid;place-items:center;padding:6px 18px 6px 12px;font:12px/1.2 'Rubik Mono One',sans-serif;word-spacing:-.35em;white-space:nowrap;text-align:center}
+.talon:empty+.ticket-txt{padding:6px 18px}
+.ticket:focus-visible{box-shadow:inset 0 0 0 3px var(--nuit),inset 0 0 0 5px var(--blanc),inset 0 0 0 7px var(--nuit)}
+
+/* Petites étiquettes rouges (musique, pause, flèches du héros) : rouge plein, filet d'or. */
+.ib,.fleche{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:48px;height:48px;padding:0 12px;background:var(--rouge);color:var(--blanc);
+ font:13px/1 'Rubik Mono One',sans-serif;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
+ box-shadow:inset 0 0 0 3px var(--rouge),inset 0 0 0 5px var(--jaune)}
+.fleche{flex:none;width:48px;padding:0;font-size:24px}
+.ib:hover,.fleche:hover{background:var(--rouge-fonce);box-shadow:inset 0 0 0 3px var(--rouge-fonce),inset 0 0 0 5px var(--jaune)}
+.ib:focus-visible,.fleche:focus-visible{box-shadow:inset 0 0 0 3px var(--nuit),inset 0 0 0 6px var(--blanc)}
+
+/* Choix segmentés (joueurs, bots, niveau, manches) : une bande de papier, le choix retenu en étiquette d'or. */
+.seg{display:flex;background:var(--rouge-fonce);padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:4px 14px;font:900 15px/1.1 Nunito,sans-serif;color:var(--blanc);min-width:48px;min-height:48px;display:grid;place-items:center;text-align:center}
+.seg button[aria-pressed=true]{background:var(--jaune);color:var(--nuit);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.seg button:focus-visible{box-shadow:inset 0 0 0 3px var(--blanc)}
+.seg button[aria-pressed=true]:focus-visible{box-shadow:inset 0 0 0 3px var(--nuit)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+
+/* Choix du héros : son portrait sur une étiquette, liseré à sa couleur ; le héros retenu passe à l'or. */
+.heroes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.heroes button{all:unset;box-sizing:border-box;cursor:pointer;padding:4px 6px 8px;background:var(--rouge-fonce);color:var(--blanc);text-align:center;font:11px/1.2 'Rubik Mono One',sans-serif;width:64px;box-shadow:inset 0 -5px 0 var(--hc,var(--jaune))}
+.heroes button canvas{width:44px;height:44px;display:block;margin:0 auto 2px}
+.heroes button[aria-pressed=true]{background:var(--jaune);color:var(--nuit)}
+.heroes button:disabled{opacity:.3;cursor:not-allowed}
+.heroes button:focus-visible{box-shadow:inset 0 -5px 0 var(--hc,var(--jaune)),inset 0 0 0 3px var(--blanc)}
+.heroes button[aria-pressed=true]:focus-visible{box-shadow:inset 0 -5px 0 var(--hc,var(--jaune)),inset 0 0 0 3px var(--nuit)}
+
+/* BOUM : le pétard vu du dessus, rouge plein cerclé d'or, une mèche qui pointe. */
+#tb{all:unset;position:relative;width:110px;height:110px;border-radius:50%;background:var(--rouge);color:var(--blanc);font:19px 'Rubik Mono One',sans-serif;text-align:center;touch-action:none;
+ box-shadow:inset 0 0 0 6px var(--rouge),inset 0 0 0 9px var(--jaune),inset 0 0 0 13px var(--rouge),inset 0 0 0 14px var(--jaune),0 6px 0 var(--rouge-ombre),0 12px 22px #0008}
+#tb::after{content:'';position:absolute;left:50%;top:-14px;width:5px;height:20px;margin-left:-2px;border-radius:3px;background:repeating-linear-gradient(60deg,#e2bd82 0 4px,#8a5a2b 4px 6px);pointer-events:none}
+#tb.on{transform:translateY(4px);box-shadow:inset 0 0 0 6px var(--rouge),inset 0 0 0 9px var(--jaune),inset 0 0 0 13px var(--rouge),inset 0 0 0 14px var(--jaune),0 2px 0 var(--rouge-ombre)}
+/* Manette : un rond de carton de baraque, perforé d'or ; le bouton est une pastille d'or marquée au rouge. */
+#pad{width:140px;height:140px;border-radius:50%;background:#14203acc;border:3px dashed var(--jaune);position:relative;touch-action:none}
+#pad::before{content:'';position:absolute;inset:41px;border-radius:50%;border:2px solid #f9c80e55}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--jaune);box-shadow:inset 0 0 0 5px var(--jaune),inset 0 0 0 8px var(--rouge),0 4px 0 var(--jaune-fonce);pointer-events:none}

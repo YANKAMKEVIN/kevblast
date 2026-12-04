@@ -160,7 +160,7 @@ function drawCharge(c,p,px,py){
  if(p.charge>=0&&p.alive){const l=p.charge>=1.1?2:p.charge>=.5?1:0,pr=l===2?1:l===1?(p.charge-.5)/.6:p.charge/.5;
   const col=['#fff6e6','#ffc63a','#ff4fc3'][l];c.strokeStyle='#0006';c.lineWidth=6;c.beginPath();c.arc(px,py,T*.5,0,7);c.stroke();
   c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.arc(px,py,T*.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(pr,0,1));c.stroke();
-  if(l>0){c.fillStyle=col;c.font='18px "Lilita One"';c.textAlign='center';c.fillText(l===2?'MAX!':'+2',px,py-T*.98)}}}
+  if(l>0){c.fillStyle=col;c.font='15px "Rubik Mono One"';c.textAlign='center';c.fillText(l===2?'MAX!':'+2',px,py-T*.98)}}}
 /** Arène dont les visuels sont demandés / dernier instant dessiné (pour l'ambiance). */
 let arenaAsked=-1,lastNow=0,preloaded=false;
 /** Qualité adaptative : si les images ralentissent durablement (téléphone modeste), on retire
@@ -206,12 +206,15 @@ export function draw(){
   if(q.kind==='spark'||q.kind==='burst'||q.kind==='rocket'){ctx.beginPath();ctx.arc(q.x*T,q.y*T,q.kind==='rocket'?3.5:2+a*2.5,0,7);ctx.fill()}else{ctx.save();ctx.translate(q.x*T,q.y*T);ctx.rotate(q.r);ctx.fillRect(-3,-2,6,q.kind==='chip'?4:3);ctx.restore()}}
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  decor.drawAmbience(ctx,th,now);
- for(const t of S.texts){const a=1-t.t/1.3;ctx.globalAlpha=Math.min(1,a*2);ctx.font='17px "Lilita One",sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#0c2427';const yy=(t.y-t.t*.8)*T,hw=ctx.measureText(t.text).width/2+6,xx=clamp(t.x*T,hw,COLS*T-hw);ctx.strokeText(t.text,xx,yy);ctx.fillStyle=t.col;ctx.fillText(t.text,xx,yy)}
+ for(const t of S.texts){const a=1-t.t/1.3;ctx.globalAlpha=Math.min(1,a*2);ctx.font='14px "Rubik Mono One",sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#14203a';const yy=(t.y-t.t*.8)*T,hw=ctx.measureText(t.text).width/2+6,xx=clamp(t.x*T,hw,COLS*T-hw);ctx.strokeText(t.text,xx,yy);ctx.fillStyle=t.col;ctx.fillText(t.text,xx,yy)}
  ctx.globalAlpha=1;
  if(S.mode==='countdown'){const n=Math.ceil(S.cd),fr=S.cd-Math.floor(S.cd);bigText(n>0?String(n):'',1.4-fr*.4,'#fff')}
- if(S.banner&&S.mode!=='demo'){const a=clamp(S.banner.t*2,0,1);ctx.globalAlpha=a;bigText(S.banner.text,S.banner.text==='BOUM !'?1.3:.55,'#ffc63a',S.mode==='countdown'?-2.2:0);ctx.globalAlpha=1}}
-function bigText(t,s,col,dy=0){if(!t)return;ctx.save();ctx.translate(COLS*T/2,ROWS*T/2+dy*T);ctx.scale(s,s);ctx.font='96px "Lilita One",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.lineWidth=14;ctx.strokeStyle='#0c2427';ctx.strokeText(t,0,0);ctx.fillStyle='#b8341f';ctx.fillText(t,0,6);ctx.fillStyle=col;ctx.fillText(t,0,0);ctx.restore()}
+ if(S.banner&&S.mode!=='demo'){const a=clamp(S.banner.t*2,0,1);ctx.globalAlpha=a;bigText(S.banner.text,S.banner.text==='BOUM !'?1.3:.55,'#f9c80e',S.mode==='countdown'?-2.2:0);ctx.globalAlpha=1}}
+/** Grand texte de l'arène (compte à rebours, nom du lieu, annonces), au lettrage des étiquettes ;
+ * ramené à la largeur de l'arène si la ligne est longue (Rubik Mono One est large). */
+function bigText(t,s,col,dy=0){if(!t)return;ctx.save();ctx.translate(COLS*T/2,ROWS*T/2+dy*T);ctx.font='80px "Rubik Mono One",sans-serif';ctx.wordSpacing='-28px';ctx.textAlign='center';ctx.textBaseline='middle';
+ const w=ctx.measureText(t).width+28;const k=Math.min(s,COLS*T*.92/w);ctx.scale(k,k);
+ ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='#14203a';ctx.strokeText(t,0,0);ctx.fillStyle='#d9261c';ctx.fillText(t,0,6);ctx.fillStyle=col;ctx.fillText(t,0,0);ctx.restore()}
 
 /** @param {HTMLCanvasElement} cnv @param {number} i @param {number} size */
 /** Pose de victoire peinte, sinon le portrait.

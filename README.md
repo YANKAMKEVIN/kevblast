@@ -21,9 +21,19 @@ Hors ligne : `npm start`, puis http://localhost:8000. Le jeu est découpé en mo
 
 ## Première partie
 
-L'accueil n'a qu'un gros bouton, « Jouer », sous le pouce ; le héros se choisit avec les flèches autour de son portrait, et le reste (joueurs, bots, manches, commandes) est rangé dans « Réglages et commandes ». Un toucher, et la partie démarre.
+L'accueil n'a qu'un gros bouton, « Allumer la mèche », sous le pouce ; le héros se choisit avec les flèches autour de son portrait, et le reste (joueurs, bots, manches, commandes) est rangé dans « Réglages et commandes ». Un toucher, et la partie démarre.
 
 À la toute première manche, une main fantôme désigne le bouton BOUM (la touche Espace au clavier) : le reste de l'écran s'assombrit jusqu'au premier pétard, puis la main s'en va pour de bon (retenu dans la sauvegarde). En fin de partie, les titres de victoire changent d'une fois à l'autre, une phrase nomme la performance et la prochaine récompense arrive en dernier ; après une défaite, l'écran dit ce qui t'a éliminé (ta propre flamme, celle d'un adversaire ou la Finale) et « Revanche » relance en un toucher.
+
+## L'identité : papier de pétard et fête foraine
+
+L'interface est fabriquée avec ce dont parle le jeu : un paquet de pétards posé dans la nuit du festival.
+
+- **Matière** : papier de pétard rouge (#D9261C) imprimé d'un treillis et de points d'or, encadré d'un double filet doré ; les fenêtres (réglages, pause, fins), l'étiquette du titre et les étiquettes des joueurs en sont faites. L'arène est encadrée comme une baraque foraine.
+- **Lettrage** : Rubik Mono One pour les titres, boutons et HUD ; Nunito pour le texte courant.
+- **Boutons** : l'action est une étiquette de paquet (or, coins coupés, filet rouge), les actions secondaires des tickets de manège (papier blanc, encre rouge, encoches, talon perforé). BOUM est le pétard vu du dessus.
+- **Verbe** : « Allumer la mèche » remplace « Jouer ».
+- **Mouvement** : la mèche du bouton principal grésille (étincelle, braises) ; en manche, le minuteur est une mèche tendue au-dessus de l'arène qui se consume jusqu'à l'étiquette du temps, puis la Finale. Tout s'arrête sous « réduire les animations ».
 
 ## La Surcharge (mécanique signature)
 
@@ -88,7 +98,10 @@ HTML, CSS et JavaScript sans dépendance ni étape de construction : dessin sur 
 | `src/lumiere.js` | Éclairage : obscurité teintée et halos des lanternes, mèches et flammes |
 | `src/input.js` | Clavier, manettes, commandes tactiles |
 | `src/ui.js` | Enchaînement accueil -> partie -> fin, barre des joueurs, horloge, pause |
-| `src/menu.js` | Accueil à un seul gros bouton « Jouer » et fenêtre des réglages et commandes |
+| `src/menu.js` | Accueil à un seul gros bouton « Allumer la mèche » et fenêtre des réglages et commandes |
+| `src/habillage/meche.js` | Le verbe, la mèche qui grésille près du bouton principal, le minuteur-mèche de la manche |
+| `src/habillage/etiquette.js` | Boutons : étiquette de paquet (action) et ticket de manège (secondaire) |
+| `src/habillage/*.css` | Habillage, un fichier par composant : papier de pétard, étiquettes, HUD, mèche (la mise en page reste dans `style.css`) |
 | `src/fin.js` | Écrans de fin de manche et de partie (éléments en file, toutes les 300 ms) |
 | `src/praise.js` | Fin de partie sans DOM : titres de victoire, phrase de performance, raison d'une élimination, prochaine récompense |
 | `src/guide.js` | Premier geste guidé, sans DOM : quoi désigner selon l'état |
@@ -106,7 +119,7 @@ Le même jeu, emballé avec [Capacitor](https://capacitorjs.com) dans une vraie 
 - Bouton retour du téléphone : met la partie en pause, puis la reprend ; après la victoire, revient au menu ; ferme les réglages s'ils sont ouverts ; depuis l'accueil, ferme l'appli. Entre deux manches il ne fait rien (pas de sortie par erreur).
 - Appel, verrouillage, autre appli : la partie se met en pause et le son se coupe (aussi dans le navigateur quand l'onglet est caché).
 - Icône et écran de démarrage tirés des visuels peints (Kev sur le ciel de feux d'artifice de l'affiche), générés par `npm run mobile:icones`.
-- Polices embarquées (`fonts/`, licence OFL) : plus aucun appel à Google Fonts, ni dans l'appli ni sur le web.
+- Polices embarquées (`fonts/`, licence OFL, Rubik Mono One tirée de `@fontsource/rubik-mono-one`, licence dans `fonts/OFL-rubik-mono-one.txt`) : plus aucun appel à Google Fonts, ni dans l'appli ni sur le web.
 - Palmarès et réglages gardés dans l'appli (même sauvegarde versionnée que sur le web).
 
 **Installer sur le téléphone** : chaque fusion dans `main` publie l'APK sur la page [Releases](https://github.com/yankamkevin/kevblast/releases). Sur le S24 : ouvrir le lien `releases/latest/download/kevblast.apk`, télécharger, ouvrir le fichier, autoriser « Installer des applis inconnues » pour le navigateur la première fois. Pour que les versions suivantes s'installent par-dessus sans perdre le palmarès, elles doivent toutes être signées avec la même clé : lancer une fois `bash mobile/creer-cle.sh` sur le Mac (crée la clé dans `~/.kevin-android/`, jamais dans le dépôt, et remplit les secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD` du dépôt). Sans ces secrets, l'APK est signé avec une clé de debug jetable : il s'installe, mais chaque nouvelle version demande de désinstaller l'ancienne. La même clé sert pour tous les jeux et pour le Play Store plus tard. Sur chaque PR, l'APK est aussi téléchargeable dans les artefacts de l'action « Android ».

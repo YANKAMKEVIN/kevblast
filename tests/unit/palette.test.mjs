@@ -4,40 +4,55 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HEROES } from '../../src/config.js';
-import { DEFICIENCES, contrast, deltaE, hex, over, simulate } from '../support/vision.mjs';
+import { DEFICIENCES, contrast, deltaE, hex, simulate } from '../support/vision.mjs';
 
-const css = readFileSync(new URL('../../style.css', import.meta.url), 'utf8');
 const read = (/** @type {string} */ p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+// feuilles de style : mise en page (style.css) et habillage, un fichier par composant (src/habillage/)
+const css = ['style.css', 'src/habillage/papier.css', 'src/habillage/etiquette.css', 'src/habillage/hud.css', 'src/habillage/meche.css'].map(read).join('\n');
 const token = (/** @type {string} */ name) => {
   const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\b`));
   if (!m) throw new Error(`jeton introuvable : ${name}`);
   return hex(m[1]);
 };
-const PANNEAU = [hex('#174c4f'), hex('#0f3336')]; // dégradé des fenêtres (.panel)
-const BLANC_PUR = hex('#ffffff');
-const CARTE = over(hex('#0b0716'), 0xe0 / 255, BLANC_PUR); // carte d'un joueur, au pire sur un fond blanc
 const BLANC = hex('#ffffff');
 
-test('les textes clairs sur les fenêtres tiennent 4,5:1', () => {
-  for (const bg of PANNEAU) for (const fg of ['ink', 'mute', 'sand', 'gold']) assert.ok(contrast(token(fg), bg) >= 4.5, `${fg} : ${contrast(token(fg), bg).toFixed(2)}`);
+test('la palette de la planche : rouge papier de pétard, jaune, nuit, blanc', () => {
+  assert.deepEqual(token('rouge'), hex('#d9261c'));
+  assert.deepEqual(token('jaune'), hex('#f9c80e'));
+  assert.deepEqual(token('nuit'), hex('#14203a'));
+  assert.deepEqual(token('blanc'), BLANC);
 });
 
-test('les noms des héros (teinte claire) se lisent sur les fenêtres et sur les cartes', () => {
-  for (const h of HEROES) for (const bg of [...PANNEAU, CARTE]) assert.ok(contrast(hex(h.lt), bg) >= 4.5, `${h.name} : ${contrast(hex(h.lt), bg).toFixed(2)}`);
-  assert.doesNotMatch(read('src/fin.js') + read('src/ui.js') + read('src/menu.js'), /color:\$\{[a-z.]*hero\.col\}|color:\$\{h\.col\}/, 'le texte prend la teinte claire (lt), pas la couleur vive');
+test('le papier rouge (fenêtres, étiquettes du HUD) porte un texte blanc à 4,5:1 au moins', () => {
+  for (const bg of ['rouge', 'rouge-fonce']) assert.ok(contrast(BLANC, token(bg)) >= 4.5, `blanc sur ${bg} : ${contrast(BLANC, token(bg)).toFixed(2)}`);
+  assert.match(css, /\.papier\{[^}]*background-color:var\(--rouge\);color:var\(--blanc\)/);
+  assert.match(css, /\.card\{background:var\(--rouge\);color:var\(--blanc\)/);
+  // l'or ne porte jamais de petit texte sur le rouge (3,1:1) : il sert de filet, de fond d'étiquette, de vignette
+  assert.ok(contrast(token('jaune'), token('rouge')) < 4.5);
+  assert.doesNotMatch(css, /color:var\(--jaune\)[^}]*background:var\(--rouge/);
 });
 
-test('une seule couleur d\'action, lisible en blanc gras avec un contour sombre', () => {
-  assert.ok(contrast(BLANC, token('action')) >= 4.5, `blanc sur action : ${contrast(BLANC, token('action')).toFixed(2)}`);
-  assert.match(css, /\.go\{[^}]*background:var\(--action\)[^}]*text-shadow:0 2px 0 var\(--action-dk\)/);
-  assert.match(css, /#tb\{[^}]*background:var\(--action\)/);
-  assert.ok(contrast(BLANC, hex('#2f7f78')) >= 4.5, 'bouton secondaire (Menu, Retour)');
-  assert.ok(contrast(hex('#3a1a00'), token('gold')) >= 4.5, 'choix sélectionné (brun sur or)');
+test('une seule étiquette d\'action : nuit sur or, jusque dans sa tranche sombre', () => {
+  for (const bg of ['jaune', 'jaune-fonce']) assert.ok(contrast(token('nuit'), token(bg)) >= 4.5, `nuit sur ${bg} : ${contrast(token('nuit'), token(bg)).toFixed(2)}`);
+  assert.match(css, /\.go\{[^}]*color:var\(--nuit\);background:linear-gradient\(var\(--jaune\)[^)]*\),var\(--jaune-fonce\) 0\)/);
+  assert.match(css, /\.seg button\[aria-pressed=true\]\{background:var\(--jaune\);color:var\(--nuit\)/, 'choix retenu : étiquette d\'or');
 });
 
-test('la bulle du guide : brun sur crème, jamais noir sur blanc', () => {
-  assert.match(css, /\.guide-bulle\{[^}]*background:#fff6e6;color:#3a1a00/);
-  assert.ok(contrast(hex('#3a1a00'), hex('#fff6e6')) >= 4.5);
+test('le ticket de manège (actions secondaires) : encre rouge sur papier blanc', () => {
+  assert.ok(contrast(token('rouge'), BLANC) >= 4.5);
+  assert.match(css, /\.ticket\{[^}]*background:var\(--blanc\);color:var\(--rouge\)/);
+});
+
+test('la consigne du guide est une étiquette rouge et or, plus une bulle crème', () => {
+  assert.match(css, /\.guide-bulle\{[^}]*background:var\(--rouge\);color:var\(--blanc\)/);
+  assert.doesNotMatch(css, /#fff6e6/);
+});
+
+test('les noms des héros : en blanc sur le papier, la couleur du héros en liseré (jamais seule)', () => {
+  const src = read('src/fin.js') + read('src/ui.js') + read('src/menu.js');
+  assert.doesNotMatch(src, /color:\$\{[a-z.]*hero\.(col|lt)\}|color:\$\{h\.(col|lt)\}/, 'aucun texte coloré à la teinte du héros sur le rouge');
+  assert.match(src, /--hc:\$\{p\.hero\.col\}/, 'liseré à la couleur du héros');
+  assert.match(css, /\.card\{[^}]*box-shadow:inset 6px 0 0 var\(--hc/);
 });
 
 test('daltonisme : les quatre héros restent distincts (ΔE ≥ 10) et ont aussi un nom et un portrait', () => {

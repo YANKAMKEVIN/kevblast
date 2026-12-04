@@ -21,6 +21,9 @@ ui.togglePause = togglePause; ui.toggleMusic = toggleMusic;
 initInput();
 initUi();
 initNatif({ togglePause, showMenu, fermerFenetre });
+// Premier geste au clavier : la touche pose le pétard dans l'événement même ; la main s'en va
+// aussitôt, sans attendre l'image suivante.
+addEventListener('keydown', updateCoach);
 
 let last = performance.now();
 /** @param {number} t */
