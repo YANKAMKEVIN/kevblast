@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Jeu -->
+    <string name="app_name">KEVBLAST</string>
+    <string name="logo_kev">KEV</string>
+    <string name="logo_blast">BLAST</string>
+    <string name="tagline">Le festival des pétards. Fais sauter les caisses, ramasse les bonus, sois le dernier debout.</string>
+    <string name="version">v%1$s</string>
+
+    <!-- Héros -->
+    <string name="hero_kev">Kev</string>
+    <string name="hero_nova">Nova</string>
+    <string name="hero_pip">Pip</string>
+    <string name="hero_mox">Mox</string>
+    <string name="kind_kev">la bombe boxeuse</string>
+    <string name="kind_nova">la fusée pilote</string>
+    <string name="kind_pip">les pétards jumeaux</string>
+    <string name="kind_mox">la boule fumigène</string>
+    <string name="tag_kev">Fanfaron au grand cœur, il fonce toujours en premier.</string>
+    <string name="tag_nova">Toujours pressée, elle a déjà fini avant que tu commences.</string>
+    <string name="tag_pip">Deux têtes, une ceinture, zéro accord. Sauf pour gagner.</string>
+    <string name="tag_mox">Zen absolue. Elle flotte au-dessus de la mêlée, dans sa bulle.</string>
+    <string name="power_kev">Flamme vive</string>
+    <string name="power_nova">Turbo</string>
+    <string name="power_pip">Double mèche</string>
+    <string name="power_mox">Bulle</string>
+    <string name="powerdesc_kev">commence avec 3 cases de portée</string>
+    <string name="powerdesc_nova">commence plus rapide</string>
+    <string name="powerdesc_pip">commence avec 2 pétards</string>
+    <string name="powerdesc_mox">un bouclier offert à chaque manche</string>
+    <string name="hero_intro">%1$s, %2$s.</string>
+    <string name="hero_power">%1$s : %2$s</string>
+    <string name="win_kev_0">Qui veut un autographe ?</string>
+    <string name="win_kev_1">Trop facile !</string>
+    <string name="win_kev_2">Encore un round ?</string>
+    <string name="ko_kev_0">Même pas mal…</string>
+    <string name="ko_kev_1">Revanche !</string>
+    <string name="ko_kev_2">Ouille, ma mèche !</string>
+    <string name="win_nova_0">Décollage réussi !</string>
+    <string name="win_nova_1">Trop lents !</string>
+    <string name="win_nova_2">Record battu !</string>
+    <string name="ko_nova_0">Crash au décollage…</string>
+    <string name="ko_nova_1">J\'avais pas fini !</string>
+    <string name="ko_nova_2">Panne de moteur !</string>
+    <string name="win_pip_0">C\'est grâce à moi ! — Non, à moi !</string>
+    <string name="win_pip_1">On est les meilleurs !</string>
+    <string name="win_pip_2">Double victoire !</string>
+    <string name="ko_pip_0">C\'est ta faute !</string>
+    <string name="ko_pip_1">Non, la tienne !</string>
+    <string name="ko_pip_2">Aïe aïe !</string>
+    <string name="win_mox_0">Respire… et gagne.</string>
+    <string name="win_mox_1">Tout est calme.</string>
+    <string name="win_mox_2">Paix et pétards.</string>
+    <string name="ko_mox_0">Pfffiou…</string>
+    <string name="ko_mox_1">Je reviens en fumée.</string>
+    <string name="ko_mox_2">Inspire…</string>
+
+    <!-- Arènes -->
+    <string name="arena_marche">Place du Marché</string>
+    <string name="arena_jardin">Jardin des Lanternes</string>
+    <string name="arena_quai">Quai des Fusées</string>
+    <string name="arena_lanternes">Nuit des Lanternes</string>
+    <string name="arena_lac">Lac Gelé</string>
+
+    <!-- Textes de l'arène -->
+    <string name="curse_reverse">Touches inversées !</string>
+    <string name="curse_slow">Escargot !</string>
+    <string name="curse_dropper">Pétards en folie !</string>
+    <string name="curse_tiny">Mèche courte !</string>
+    <string name="pow_bomb">+1 pétard</string>
+    <string name="pow_fire">+1 portée</string>
+    <string name="pow_speed">Plus vite !</string>
+    <string name="pow_shield">Bouclier !</string>
+    <string name="pow_kick">Coup de pied !</string>
+    <string name="pow_max">Flamme max !</string>
+    <string name="text_freed">Libéré !</string>
+    <string name="text_passed">Refilé !</string>
+    <string name="text_ko">K.O. !</string>
+    <string name="banner_boom">BOUM !</string>
+    <string name="banner_eliminated">Éliminé ! Accéléré ×3</string>
+    <string name="charge_half">+2</string>
+    <string name="charge_full">MAX!</string>
+    <string name="clock_finale">FINALE !</string>
+
+    <!-- Titre -->
+    <string name="title_play">Jouer</string>
+    <string name="title_rules">Comment jouer</string>
+    <string name="title_settings">Réglages</string>
+    <string name="title_titles">Titres</string>
+    <plurals name="matches_played">
+        <item quantity="one">%1$d partie jouée</item>
+        <item quantity="other">%1$d parties jouées</item>
+    </plurals>
+    <string name="title_hero_titles">%1$s %2$d</string>
+
+    <!-- Préparation de la partie -->
+    <string name="setup_title">Nouvelle partie</string>
+    <string name="setup_players">Joueurs</string>
+    <string name="setup_one_player">1 joueur</string>
+    <string name="setup_two_players">2 joueurs</string>
+    <string name="setup_hero_p1">Héros joueur 1</string>
+    <string name="setup_hero_p2">Héros joueur 2</string>
+    <string name="setup_bots">Bots</string>
+    <string name="setup_level">Niveau des bots</string>
+    <string name="level_easy">Tranquille</string>
+    <string name="level_mid">Malin</string>
+    <string name="level_hard">Infernal</string>
+    <string name="setup_goal">Manches à gagner</string>
+    <string name="setup_go">C\'est parti !</string>
+    <string name="setup_duo_hint">À deux sur le même téléphone : le joueur 2 joue en face, commandes en haut de l\'écran.</string>
+
+    <!-- Règles -->
+    <string name="rules_title">Comment jouer</string>
+    <string name="rules_goal_title">Le but</string>
+    <string name="rules_goal">Fais sauter les caisses, ramasse les bonus, piège tes adversaires et sois le dernier debout. Chaque manche gagnée rapporte une étoile.</string>
+    <string name="rules_controls_title">Les commandes</string>
+    <string name="rules_controls">Le joystick (à gauche) déplace ton héros, le bouton BOUM (à droite) pose un pétard. Clavier et manette marchent aussi : ZQSD ou WASD et Espace pour le joueur 1, flèches et Entrée pour le joueur 2.</string>
+    <string name="rules_charge_title">La Surcharge</string>
+    <string name="rules_charge">Garde le bouton BOUM enfoncé pour charger ton pétard. À moitié : explosion 2 cases plus loin. À fond : flamme rose qui traverse 2 caisses. Mais tu ralentis pendant la charge !</string>
+    <string name="rules_bonus_title">Les bonus</string>
+    <string name="rules_bonus_bomb">Pétard en plus</string>
+    <string name="rules_bonus_fire">Portée</string>
+    <string name="rules_bonus_speed">Vitesse</string>
+    <string name="rules_bonus_shield">Bouclier</string>
+    <string name="rules_bonus_kick">Coup de pied : pousse les pétards</string>
+    <string name="rules_bonus_max">Étoile : flamme max</string>
+    <string name="rules_bonus_curse">Spirale violette : une malédiction (touches inversées, escargot, pétards en folie, mèche courte) que tu peux refiler en touchant un adversaire</string>
+    <string name="rules_finale_title">La Finale</string>
+    <string name="rules_finale">Après 2 minutes, la Finale referme l\'arène en spirale. Ne reste pas coincé !</string>
+    <string name="rules_heroes_title">Les Pétards Vivants</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_music">Musique</string>
+    <string name="settings_haptics">Vibrations</string>
+    <string name="settings_on">activé</string>
+    <string name="settings_off">désactivé</string>
+    <string name="settings_reset">Effacer le palmarès</string>
+    <string name="settings_reset_confirm">Effacer le palmarès et les réglages ? C\'est définitif.</string>
+    <string name="settings_reset_yes">Effacer</string>
+    <string name="settings_cancel">Annuler</string>
+    <string name="settings_stats">Palmarès</string>
+    <plurals name="rounds_played">
+        <item quantity="one">%1$d manche jouée</item>
+        <item quantity="other">%1$d manches jouées</item>
+    </plurals>
+    <plurals name="hero_titles">
+        <item quantity="one">%1$s : %2$d titre</item>
+        <item quantity="other">%1$s : %2$d titres</item>
+    </plurals>
+
+    <!-- Partie -->
+    <string name="hud_player">J%1$d</string>
+    <string name="hud_bot">Bot</string>
+    <string name="hud_kick">pied</string>
+    <string name="hud_cursed">maudit</string>
+    <string name="cd_bombs">%1$d pétards</string>
+    <string name="cd_range">portée %1$d</string>
+    <string name="cd_speed">vitesse %1$d</string>
+    <string name="cd_shield">bouclier</string>
+    <string name="cd_out">éliminé</string>
+    <plurals name="cd_stars">
+        <item quantity="one">%1$d étoile</item>
+        <item quantity="other">%1$d étoiles</item>
+    </plurals>
+    <string name="cd_arena">Arène : %1$s</string>
+    <string name="cd_joystick">Joystick du joueur %1$d</string>
+    <string name="cd_boom">Pétard du joueur %1$d (garder appuyé pour la Surcharge)</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_music_on">Musique activée</string>
+    <string name="cd_music_off">Musique désactivée</string>
+    <string name="boom">BOUM</string>
+    <string name="round_won">%1$s remporte la manche !</string>
+    <string name="round_draw">Égalité, tout le monde a sauté !</string>
+    <string name="round_next">Manche suivante…</string>
+    <string name="quote">« %1$s »</string>
+    <string name="pause_title">Pause</string>
+    <string name="pause_resume">Reprendre</string>
+    <string name="pause_quit">Quitter la partie</string>
+    <string name="champion_label">Champion du festival</string>
+    <string name="champion_human">Joueur %1$d, le roi des pétards.</string>
+    <string name="champion_bot">Un bot a gagné… revanche ?</string>
+    <string name="champion_again">Revanche</string>
+    <string name="champion_menu">Menu</string>
+    <string name="back">Retour</string>
+</resources>

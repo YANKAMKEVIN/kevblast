@@ -145,6 +145,10 @@ open ios/App/App.xcodeproj
 
 **Ce qu'il reste à faire de ton côté (Kevin)** : sans compte Apple Developer (99 $ par an), l'appli n'est pas signée ; elle tourne sur le simulateur mais ne s'installe ni sur un vrai iPhone, ni sur TestFlight, ni sur l'App Store. Avec le compte, il faudra créer l'identifiant `dev.kevin.kevblast` dans App Store Connect et ajouter aux secrets du dépôt le certificat de distribution et une clé d'API App Store Connect ; la CI pourra alors publier sur TestFlight.
 
+## Version native (Kotlin + Compose)
+
+Une réécriture native du jeu, en **Kotlin Multiplatform + Compose Multiplatform**, vit dans [`natif/`](natif/README.md) : même jeu, mêmes règles (vérifiées au bit près contre le code web), même sauvegarde, rendu natif. Elle s'installe à côté de l'appli actuelle (`dev.kevin.kevblast.natif`) ; l'APK est publié à chaque fusion : [kevblast-natif.apk](https://github.com/yankamkevin/kevblast/releases/download/natif-v1.5.0/kevblast-natif.apk).
+
 ## Sauvegarde
 
 Les réglages (joueurs, héros, bots, manches), la musique, le premier geste guidé (fait ou non) et le palmarès (parties jouées, titres par héros) sont gardés dans le navigateur (`localStorage`, clé `kevblast.sauvegarde`). Le format est versionné : toute évolution ajoute une étape à `migrate()` dans `src/save.js`. Une sauvegarde abîmée ou venant d'une version plus récente n'est jamais écrasée en silence : elle est mise de côté sous `kevblast.sauvegarde.abimee` et le jeu repart des réglages par défaut. Si le stockage est bloqué (navigation privée), le jeu fonctionne sans sauvegarder.
