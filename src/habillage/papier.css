@@ -1,0 +1,26 @@
+/* MATIÈRE : papier de pétard rouge, imprimé d'un treillis et de points d'or, encadré d'un double
+   filet doré, comme l'emballage d'un paquet de pétards. Sert aux fenêtres, à l'étiquette du titre,
+   à la légende du héros. Le motif est peint dans ::before (sous le texte, jamais derrière lui en or
+   franc), le double filet dans ::after ; le fond de l'élément reste un rouge plein (lisibilité). */
+.papier{position:relative;isolation:isolate;background-color:var(--rouge);color:var(--blanc);border-radius:2px}
+.papier::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.6;
+ background:radial-gradient(circle,#f9c80e 0 1.1px,#f9c80e00 1.6px) 0 0/22px 22px,
+  repeating-linear-gradient(45deg,#7a0f0900 0 10px,#7a0f0938 10px 11px),
+  repeating-linear-gradient(-45deg,#7a0f0900 0 10px,#7a0f0938 10px 11px)}
+.papier::after{content:'';position:absolute;inset:6px;z-index:-1;pointer-events:none;border:2px solid var(--jaune);box-shadow:0 0 0 2px var(--rouge),0 0 0 3px var(--jaune)}
+
+/* Fenêtres (réglages, pause, fins) : un paquet posé sur la nuit. */
+.panel{width:min(560px,100%);padding:24px 24px 22px;text-align:center;box-shadow:0 18px 40px #000b}
+.panel h2{font:24px/1.15 'Rubik Mono One',sans-serif;word-spacing:-.3em;margin:0 0 8px;text-wrap:balance;color:var(--blanc);text-shadow:0 3px 0 var(--rouge-ombre)}
+.panel .sub{color:var(--blanc);font-weight:800;margin:8px 0 14px}
+.panel .actions{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px}
+
+/* Bandes imprimées : rappel d'une règle, d'une raison, réglages groupés. */
+.sig{margin-top:14px;background:var(--rouge-fonce);border:2px dashed var(--jaune);border-radius:0;padding:10px 12px;font-size:14px;font-weight:700;text-align:left;color:var(--blanc)}
+.sig b{color:var(--blanc);text-decoration:underline 3px var(--jaune);text-underline-offset:3px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:left}
+.keys div{background:var(--rouge-fonce);border-left:5px solid var(--hc,var(--jaune));padding:10px 12px;font-size:14px;font-weight:700;color:var(--blanc)}
+.keys b{color:var(--blanc);font-size:15px}
+kbd{display:inline-block;background:var(--jaune);color:var(--nuit);border-bottom:3px solid var(--jaune-fonce);border-radius:2px;padding:0 6px;margin:1px;font:12px/1.5 'Rubik Mono One',sans-serif}
+.pow{font-size:13px;color:var(--blanc);font-weight:800;text-align:left;margin:-2px 0 8px;padding:6px 10px;background:var(--rouge-fonce);border-left:5px solid var(--hc,var(--jaune))}
+.pow b{color:var(--blanc)}

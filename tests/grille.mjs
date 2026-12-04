@@ -91,15 +91,15 @@ try {
     // Accueil : un seul gros bouton d'action, centré entre 72 et 79 % de la hauteur, 240 × 52 au moins.
     const b = await play.boundingBox();
     const centre = (b.y + b.height / 2) / h;
-    check(centre >= .72 && centre <= .79, `bouton « Jouer » centré à ${(centre * 100).toFixed(1)} % de la hauteur (72 à 79 %)`);
-    check(b.width >= 240 && b.height >= 52, `bouton « Jouer » de ${Math.round(b.width)} × ${Math.round(b.height)} px (240 × 52 au moins)`);
+    check(centre >= .72 && centre <= .79, `bouton « Allumer la mèche » centré à ${(centre * 100).toFixed(1)} % de la hauteur (72 à 79 %)`);
+    check(b.width >= 240 && b.height >= 52, `bouton « Allumer la mèche » de ${Math.round(b.width)} × ${Math.round(b.height)} px (240 × 52 au moins)`);
     check(await page.locator('#ov .go:visible').count() === 1, 'une seule couleur d\'action à l\'accueil : un seul gros bouton');
     check(await S(page, () => document.documentElement.scrollWidth <= innerWidth && document.getElementById('play').getBoundingClientRect().bottom <= innerHeight), 'accueil entier à l\'écran, sans défiler');
 
     // Un seul toucher entre l'accueil et le jeu.
     const tJouer = Date.now() - t0;
     await play.tap();
-    check(await S(page, () => document.getElementById('ov').hidden && ['countdown', 'play'].includes(window.__kev.S.mode)), 'un toucher sur « Jouer » lance la partie (1 écran avant de jouer)');
+    check(await S(page, () => document.getElementById('ov').hidden && ['countdown', 'play'].includes(window.__kev.S.mode)), 'un toucher sur « Allumer la mèche » lance la partie (1 écran avant de jouer)');
     await page.waitForFunction(() => window.__kev.S.mode === 'play', null, { timeout: 10000 });
     const tManche = Date.now() - t0;
 
@@ -216,6 +216,41 @@ try {
   check(await pc.waitForFunction(() => window.__kev.S.bombs.some(b => b.owner.human === 0), null, { timeout: 3000 }).then(() => true, () => false), 'Espace pose le pétard');
   check(await pc.locator('#guide-main').isHidden(), 'la main s\'en va après le premier geste');
   await pc.close();
+
+  // Habillage : le verbe, les tickets accessibles, le focus visible, la mèche qui grésille
+  // (coupée en mouvement réduit) et le minuteur-mèche qui se consume.
+  console.log('▶ habillage (412 × 915)');
+  for (const reduit of [false, true]) {
+    const hc = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, reducedMotion: reduit ? 'reduce' : 'no-preference' });
+    const hp = await hc.newPage();
+    await hp.goto(`${BASE}?turbo=6&graine=5`);
+    await hp.locator('#play').waitFor();
+    const anim = () => hp.evaluate(() => document.getAnimations().filter(a => a.effect?.target?.closest?.('.meche-cta') && a.playState === 'running').length);
+    if (!reduit) {
+      check(await hp.locator('#play').innerText() === 'ALLUMER LA MÈCHE' || await hp.locator('#play').textContent() === 'Allumer la mèche', 'le bouton principal dit « Allumer la mèche »');
+      check(await hp.getByRole('button', { name: 'Allumer la mèche' }).count() === 1, 'nom accessible du bouton principal : le verbe seul (la mèche est décorative)');
+      check(await hp.getByRole('button', { name: /Réglages et commandes/ }).count() === 1 && await hp.locator('#reglages').evaluate(e => e.classList.contains('ticket')), 'les réglages sont un ticket de manège accessible');
+      check(await hp.locator('.meche-cta').getAttribute('aria-hidden') === 'true', 'la mèche est cachée aux lecteurs d\'écran');
+      check(await anim() >= 3, 'la mèche grésille au repos (cordelette, étincelle, braises)');
+      const avant = await hp.locator('#play').evaluate(e => getComputedStyle(e).boxShadow);
+      for (let i = 0; i < 6 && !(await hp.evaluate(() => document.activeElement?.id === 'play')); i++) await hp.keyboard.press('Tab');
+      const apres = await hp.locator('#play').evaluate(e => getComputedStyle(e).boxShadow);
+      check(await hp.evaluate(() => document.activeElement?.id === 'play') && apres !== avant && apres.includes('inset'), 'focus clavier visible sur l\'étiquette d\'action (filet intérieur)');
+      await hp.locator('#reglages').focus();
+      check((await hp.locator('#reglages').evaluate(e => getComputedStyle(e).boxShadow)).includes('inset'), 'focus clavier visible sur le ticket');
+      await hp.tap('#play');
+      await hp.waitForFunction(() => window.__kev.S.mode === 'play', null, { timeout: 10000 });
+      await hp.waitForFunction(() => window.__kev.S.time < 110, null, { timeout: 15000 });
+      const m = await hp.evaluate(() => { const c = document.getElementById('clock'); return { reste: Number(c.style.getPropertyValue('--reste')), t: c.querySelector('[data-temps]').textContent, s: window.__kev.S.time }; });
+      check(m.reste > 0 && m.reste < 1 && Math.abs(m.reste - m.s / 120) < .02, `le minuteur est une mèche qui se consume (reste ${m.reste.toFixed(3)})`);
+      check(/^1:\d\d$/.test(m.t), `l'étiquette du temps suit la mèche (« ${m.t} »)`);
+      await hp.screenshot({ path: `${OUT}/grille-5-meche.png` });
+    } else {
+      check(await anim() === 0, 'mouvement réduit : la mèche ne bouge plus (aucune animation en cours)');
+      check(await hp.locator('.meche-cta .etincelle').isVisible(), 'mouvement réduit : l\'étincelle reste visible, immobile');
+    }
+    await hc.close();
+  }
 } finally {
   await browser.close(); server.kill();
 }

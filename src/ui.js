@@ -1,6 +1,6 @@
 // @ts-check
 /** Interface : barre des joueurs, horloge, pause, enchaînement menu -> partie -> fin. */
-import { HEROES, COLS, ROWS } from './config.js';
+import { HEROES, COLS, ROWS, ROUND } from './config.js';
 import { S, hooks } from './state.js';
 import { startMatch, startRound, part } from './rules.js';
 import { audio, music, startMusic } from './audio.js';
@@ -9,6 +9,8 @@ import { profil, persist, ecrire, guideVu } from './profil.js';
 import { montrerAccueil, fermerReglages, initMenu } from './menu.js';
 import { htmlManche, htmlFin, poseChampion, scoreHtml } from './fin.js';
 import { initCoach } from './coach.js';
+import { majMinuteur } from './habillage/meche.js';
+import { etiquette, ticket } from './habillage/etiquette.js';
 
 /** @typedef {import('./state.js').Player} Player */
 /** @param {string} id */
@@ -45,14 +47,11 @@ hooks.champion = c => {
   showEnd(c);
 };
 
-/** Horloge de la manche (au-dessus de l'arène). */
-export function updateClock() {
-  clockEl.textContent = S.time > 0 ? `${Math.floor(S.time / 60)}:${String(Math.floor(S.time % 60)).padStart(2, '0')}` : 'FINALE !';
-  clockEl.classList.toggle('final', S.time <= 0);
-}
+/** Horloge de la manche (au-dessus de l'arène) : une mèche qui se consume jusqu'à l'étiquette du temps. */
+export function updateClock() { majMinuteur(clockEl, S.time, ROUND); }
 
 export function buildHud() {
-  hud.innerHTML = S.players.map(p => `<div class="card" id="c${p.id}"><canvas width="76" height="76"></canvas><div><b style="color:${p.hero.lt}">${p.hero.name}</b><small></small></div><div class="stars"></div></div>`).join('');
+  hud.innerHTML = S.players.map(p => `<div class="card" id="c${p.id}" style="--hc:${p.hero.col}"><canvas width="76" height="76"></canvas><div><b>${p.hero.name}</b><small></small></div><div class="stars"></div></div>`).join('');
   S.players.forEach(p => heroPortrait(/** @type {HTMLCanvasElement} */ (hud.querySelector(`#c${p.id} canvas`)), HEROES.indexOf(p.hero), 76));
 }
 export function updateHud() {
@@ -82,7 +81,7 @@ export function togglePause() {
   S.paused = !S.paused; ov.hidden = !S.paused;
   if (S.paused) {
     ov.classList.remove('menu');
-    ov.innerHTML = `<div class="panel"><h2>Pause</h2>${scoreHtml()}<button class="go" id="resume">Reprendre</button><br><button class="go alt" id="quit">Quitter la partie</button></div>`;
+    ov.innerHTML = `<div class="panel papier pause"><h2>Pause</h2>${scoreHtml()}<div class="actions">${etiquette('resume', 'Reprendre')}${ticket('quit', 'Quitter la partie')}</div></div>`;
     $('resume').onclick = togglePause; $('quit').onclick = showMenu;
   }
 }
