@@ -1,0 +1,14 @@
+/* HUD : chaque joueur a son étiquette rouge et or (coins coupés, liseré à la couleur du héros),
+   ses manches gagnées sur une vignette d'or ; l'arène est encadrée comme une baraque foraine. */
+#hud{width:var(--w);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.card{background:var(--rouge);color:var(--blanc);padding:6px 10px 6px 12px;display:flex;gap:8px;align-items:center;transition:opacity .3s;
+ clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+ box-shadow:inset 6px 0 0 var(--hc,var(--jaune)),inset 0 0 0 3px var(--rouge),inset 0 0 0 4px var(--jaune)}
+.card.dead{opacity:.38}
+.card canvas{width:38px;height:38px;flex:none}
+.card b{font:13px/1.1 'Rubik Mono One',sans-serif;display:block;color:var(--blanc);overflow:hidden;text-overflow:ellipsis}
+.card small{display:block;color:var(--blanc);font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{margin-left:auto;font:13px/1 'Rubik Mono One',sans-serif;color:var(--nuit);background:var(--jaune);padding:3px 5px;white-space:nowrap}
+.stars:empty{display:none}
+.stage{position:relative;flex:none;width:var(--w);aspect-ratio:15/13;border-radius:3px;overflow:hidden;
+ box-shadow:0 0 0 4px var(--nuit),0 0 0 8px var(--rouge),0 0 0 10px var(--jaune),0 24px 60px #000c}

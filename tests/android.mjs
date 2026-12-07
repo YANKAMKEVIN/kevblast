@@ -103,7 +103,7 @@ try {
   const artOk = await page.waitForFunction(n => new Set(performance.getEntriesByType('resource').map(e => e.name).filter(u => /\/art\/[^/]+\.webp$/.test(u))).size >= n, ART_FILES.length, { timeout: 30000 }).then(() => true, () => false);
   check(artOk, `les ${ART_FILES.length} visuels peints sont embarqués et chargés (${await page.evaluate(() => window.__kev.art)} prêts dans les 4 s du démarrage)`);
   await page.evaluate(() => document.fonts.ready);
-  check(await page.evaluate(() => document.fonts.check('20px "Lilita One"') && [...document.fonts].some(f => f.family.includes('Lilita') && f.status === 'loaded')), 'polices embarquées chargées (hors ligne)');
+  check(await page.evaluate(() => document.fonts.check('20px "Rubik Mono One"') && [...document.fonts].some(f => f.family.includes('Rubik Mono One') && f.status === 'loaded')), 'polices embarquées chargées (hors ligne)');
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
   check((await sh('logcat -d -s Capacitor/Console:*')).includes(`KEVBLAST natif prêt v${VERSION}`), `plugin App branché (journal : « natif prêt v${VERSION} »)`);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'portrait : aucun débordement horizontal');
@@ -114,11 +114,11 @@ try {
   // ne répond plus retient parfois les entrées) : comme un joueur, on touche de nouveau.
   const started = () => page.evaluate(() => ['play', 'countdown'].includes(window.__kev.S.mode) && document.getElementById('ov').hidden);
   for (let essai = 1; essai <= 3 && !(await started()); essai++) {
-    if (essai > 1) { console.log(`      « Jouer » sans effet (état ${JSON.stringify(await page.evaluate(() => ({ mode: window.__kev.S.mode, paused: window.__kev.S.paused, ov: !document.getElementById("ov").hidden })))}) : nouveau toucher`); await diag('toucher perdu'); }
+    if (essai > 1) { console.log(`      « Allumer la mèche » sans effet (état ${JSON.stringify(await page.evaluate(() => ({ mode: window.__kev.S.mode, paused: window.__kev.S.paused, ov: !document.getElementById("ov").hidden })))}) : nouveau toucher`); await diag('toucher perdu'); }
     await tapOn(page, '#play');
     await page.waitForFunction(() => ['play', 'countdown'].includes(window.__kev.S.mode) && document.getElementById('ov').hidden, null, { timeout: 15000 }).catch(() => {});
   }
-  check(await started(), 'la partie démarre au toucher de « Jouer »');
+  check(await started(), 'la partie démarre au toucher de « Allumer la mèche »');
   check(await page.evaluate(() => document.body.classList.contains('touchy') && getComputedStyle(document.getElementById('touch')).display !== 'none'), 'joystick et bouton BOUM affichés');
   // Compte à rebours de 3 s en temps de jeu : bien plus long en temps réel sur l'émulateur
   // logiciel (pas de carte graphique), d'où la marge.
