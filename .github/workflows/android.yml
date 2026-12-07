@@ -165,7 +165,8 @@ jobs:
 
   google-play:
     name: Google Play (piste interne)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Fusion dans main, ou « Run workflow » sur main (renvoi à la main).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [apk, emulateur]
     runs-on: ubuntu-24.04
     timeout-minutes: 15

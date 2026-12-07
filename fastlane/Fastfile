@@ -6,7 +6,7 @@
 #   bundle exec fastlane fiche
 #       -> met à jour la fiche du Store seule (textes + images), sans nouvelle version.
 #
-# La toute première version d'une appli doit être envoyée à la main dans la Play Console :
+# L'appli doit d'abord être créée dans la Play Console (avec le droit « brouillon » pour le compte de service) :
 # l'API Google Play ne sait pas créer une appli.
 opt_out_usage
 default_platform(:android)
@@ -58,6 +58,9 @@ platform :android do
       next
     end
 
+    # Tout premier envoi : la fiche part en entier (images comprises). Ensuite, les images
+    # ne changent que par la voie « fiche », pour ne pas les renvoyer à chaque version.
+    premier = deja.empty?
     envoyer = lambda do |statut|
       upload_to_play_store(
         track: "internal",
@@ -66,8 +69,8 @@ platform :android do
         release_status: statut,
         metadata_path: METADATA,
         skip_upload_apk: true,
-        skip_upload_images: true,
-        skip_upload_screenshots: true
+        skip_upload_images: !premier,
+        skip_upload_screenshots: !premier
       )
     end
     begin
@@ -87,8 +90,13 @@ platform :android do
 
     # supply rattache toujours la fiche à une version d'une piste (même sans notes de version) :
     # on lui donne la plus récente de la piste interne.
-    version = google_play_track_version_codes(track: "internal", json_key_data: cle_play).map(&:to_i).max
-    UI.user_error!("Aucune version sur la piste interne : envoyez d'abord un AAB (docs/google-play.md).") unless version
+    version = begin
+      google_play_track_version_codes(track: "internal", json_key_data: cle_play).map(&:to_i).max
+    rescue StandardError
+      nil # piste interne encore vide
+    end
+    # Avant le tout premier AAB, rien à faire : la voie « interne » envoie alors la fiche complète.
+    next UI.important("Aucune version sur la piste interne : la fiche partira avec le premier AAB.") unless version
 
     upload_to_play_store(
       json_key_data: cle_play,

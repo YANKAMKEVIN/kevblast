@@ -39,15 +39,16 @@ ne s'installe pas par-dessus l'APK des Releases GitHub ; il faut désinstaller c
 ## Pour chaque nouvelle appli (Kevin, ~30 min, l'API ne sait pas le faire)
 
 1. Play Console › *Créer une application* : nom, langue **français (France)**, jeu ou appli, gratuite.
-2. **Premier envoi à la main** : *Tests › Test interne › Créer une release*, accepter la signature
-   d'application Play, glisser l'AAB téléchargé depuis
-   `https://github.com/yankamkevin/<dépôt>/releases/latest/download/<dépôt>.aab`.
-   Le nom de paquet (ici `dev.kevin.kevblast`) est alors **définitif**.
+2. Donner au compte de service, sur cette appli, le droit « Modifier et supprimer les applis
+   en brouillon » (*Utilisateurs et autorisations › compte de service › Ajouter une appli*).
+   La fusion suivante dans `main` (ou « Run workflow » sur main) envoie alors le premier AAB
+   en brouillon sur la piste interne, avec la fiche complète. Le nom de paquet est alors **définitif**.
 3. Remplir les questionnaires (*Contenu de l'appli*) : règles de confidentialité (URL), accès,
    annonces, classification du contenu, public cible, sécurité des données.
 4. Ajouter le Google Group des testeurs au test interne.
 
 Ensuite, tout est automatique : monter la version, fusionner, la CI envoie en piste interne.
+Pour renvoyer sans fusion : onglet *Actions › Android › Run workflow* sur `main`.
 
 ## Vers la production (compte personnel récent)
 
