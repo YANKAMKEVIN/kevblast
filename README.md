@@ -111,6 +111,10 @@ HTML, CSS et JavaScript sans dépendance ni étape de construction : dessin sur 
 | `src/main.js` | Boucle de jeu |
 | `src/natif.js` | Appli Android : bouton retour, pause en arrière-plan (aussi dans le navigateur) |
 
+## Google Play
+
+Chaque fusion dans `main` qui change la version construit l'AAB signé, le joue sur émulateur puis l'envoie en piste interne Google Play avec la fiche du Store versionnée dans `fastlane/metadata/android/fr-FR/` (textes, icône, bannière, captures prises dans le vrai jeu). La fiche est contrôlée selon les règles de Google par les tests. Mode d'emploi : `docs/google-play.md` ; réponses aux questionnaires : `docs/google-play-questionnaires.md`. Politique de confidentialité : https://yankamkevin.github.io/kevblast/confidentialite.html (lien dans *Réglages et commandes*).
+
 ## L'appli Android
 
 Le même jeu, emballé avec [Capacitor](https://capacitorjs.com) dans une vraie appli Android (`dev.kevin.kevblast`), qui marche sans connexion :

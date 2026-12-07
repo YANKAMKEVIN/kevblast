@@ -1,0 +1,54 @@
+name: Fiche Google Play
+
+# Met à jour la fiche du Store (textes et images de fastlane/metadata/android) sans
+# publier de nouvelle version : à chaque fusion qui la modifie, ou à la demande.
+# Sans le secret PLAY_SERVICE_ACCOUNT_JSON, ne fait rien. Voir docs/google-play.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ['fastlane/metadata/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play
+  cancel-in-progress: false
+
+jobs:
+  fiche:
+    name: Envoi de la fiche
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fiche conforme aux règles de Google
+        run: node mobile/play-fiche.mjs
+      - name: Compte de service présent ?
+        id: cle
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "::notice::Secret PLAY_SERVICE_ACCOUNT_JSON absent : fiche non envoyée (voir docs/google-play.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: ruby/setup-ruby@v1
+        if: steps.cle.outputs.ok == 'true'
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Envoi (fastlane supply)
+        if: steps.cle.outputs.ok == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+        run: bundle exec fastlane fiche
