@@ -10,6 +10,7 @@ import { bots } from './praise.js';
 import { profil, persist } from './profil.js';
 import { VERBE, htmlMecheBouton } from './habillage/meche.js';
 import { etiquette, ticket } from './habillage/etiquette.js';
+import { URL_CONFIDENTIALITE } from './liens.js';
 
 /** @param {string} id */
 const $ = id => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -78,6 +79,7 @@ function reglages() {
  <p class="sub aide">Manettes acceptées (bouton A pour poser, Start pour lancer). Sur téléphone, joystick et bouton BOUM sous l'arène.</p>
  <p class="sub aide">Bonus : bombe en plus, portée, vitesse, bouclier, coup de pied (pousse les bombes), étoile (flamme max). Attention à la spirale violette : une malédiction que tu peux refiler en touchant un adversaire ! Après 2 minutes, la Finale referme l'arène.</p>
  ${palmares()}
+ <p class="sub aide liens"><a class="lien-confidentialite" href="${URL_CONFIDENTIALITE}" target="_blank" rel="noopener">Politique de confidentialité</a></p>
  ${ticket('retour', 'Retour à l\'accueil')}</div>`;
 }
 

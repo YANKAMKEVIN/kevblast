@@ -1,0 +1,5 @@
+# Identité de l'appli sur Google Play. La clé du compte de service n'est jamais versionnée :
+# elle arrive par la variable PLAY_SERVICE_ACCOUNT_JSON (secret GitHub du même nom), lue dans le Fastfile.
+require "json"
+
+package_name(ENV["PLAY_PACKAGE"] || JSON.parse(File.read(File.expand_path("../capacitor.config.json", __dir__)))["appId"])
