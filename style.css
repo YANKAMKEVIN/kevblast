@@ -71,7 +71,8 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .reglages .tete h2{margin:0}
 .reglages .aide{margin:10px 0 0;font-size:13px;text-align:left}
 .reglages .palm{text-align:left;font-size:13px}
-.reglages .liens a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.reglages .liens{margin:6px 0 0}
+.reglages .liens a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .reglages #retour{margin-top:16px}
 /* ---------- premier geste guidé : main fantôme, cible éclairée, reste assombri ---------- */
 #guide{position:fixed;inset:0;z-index:20;pointer-events:none}
